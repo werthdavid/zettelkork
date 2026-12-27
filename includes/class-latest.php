@@ -1,11 +1,11 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * "Latest notes": a compact, server-rendered list of the newest visible notes
- * (shortcode [korkwand_latest] and block korkwand/latest).
+ * (shortcode [zettelkork_latest] and block zettelkork/latest).
  *
  * Visibility rules are those of Pins::visible() (published, not expired, within max_pins), but the
  * order is purely chronological: sticky notes do not float to the top of a news list.
@@ -16,40 +16,40 @@ final class Latest {
 	private const COUNT_MAX = 20;
 
 	public static function register(): void {
-		add_shortcode( 'korkwand_latest', array( self::class, 'shortcode' ) );
+		add_shortcode( 'zettelkork_latest', array( self::class, 'shortcode' ) );
 		add_action( 'init', array( self::class, 'register_block' ) );
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'editor_data' ) );
 	}
 
 	public static function register_style(): void {
-		if ( ! wp_style_is( 'korkwand-latest-style', 'registered' ) ) {
-			wp_register_style( 'korkwand-latest-style', KORKWAND_URL . 'assets/css/latest.css', array(), KORKWAND_VERSION );
+		if ( ! wp_style_is( 'zettelkork-latest-style', 'registered' ) ) {
+			wp_register_style( 'zettelkork-latest-style', ZETTELKORK_URL . 'assets/css/latest.css', array(), ZETTELKORK_VERSION );
 		}
 	}
 
 	public static function register_block(): void {
 		self::register_style();
 		wp_register_script(
-			'korkwand-latest-editor',
-			KORKWAND_URL . 'blocks/latest/edit.js',
+			'zettelkork-latest-editor',
+			ZETTELKORK_URL . 'blocks/latest/edit.js',
 			array( 'wp-blocks', 'wp-element', 'wp-server-side-render', 'wp-block-editor', 'wp-components', 'wp-i18n' ),
-			KORKWAND_VERSION,
+			ZETTELKORK_VERSION,
 			true
 		);
-		wp_set_script_translations( 'korkwand-latest-editor', 'zettelkork', KORKWAND_DIR . 'languages' );
-		register_block_type( KORKWAND_DIR . 'blocks/latest' );
+		wp_set_script_translations( 'zettelkork-latest-editor', 'zettelkork', ZETTELKORK_DIR . 'languages' );
+		register_block_type( ZETTELKORK_DIR . 'blocks/latest' );
 	}
 
 	/** Passes the board list to the block editor (only loaded in the editor, no REST endpoint needed). */
 	public static function editor_data(): void {
-		$terms  = get_terms( array( 'taxonomy' => 'korkwand_board', 'hide_empty' => false ) );
+		$terms  = get_terms( array( 'taxonomy' => 'zettelkork_board', 'hide_empty' => false ) );
 		$boards = array();
 		if ( ! is_wp_error( $terms ) ) {
 			foreach ( $terms as $term ) {
 				$boards[] = array( 'slug' => $term->slug, 'name' => $term->name );
 			}
 		}
-		wp_add_inline_script( 'korkwand-latest-editor', 'window.korkwandBoards = ' . wp_json_encode( $boards ) . ';', 'before' );
+		wp_add_inline_script( 'zettelkork-latest-editor', 'window.zettelkorkBoards = ' . wp_json_encode( $boards ) . ';', 'before' );
 	}
 
 	/**
@@ -63,7 +63,7 @@ final class Latest {
 				'show_date' => '1',
 			),
 			(array) $atts,
-			'korkwand_latest'
+			'zettelkork_latest'
 		);
 		return self::render( $atts );
 	}
@@ -80,7 +80,7 @@ final class Latest {
 			$board = Boards::get( $slug );
 			if ( ! $board ) {
 				if ( current_user_can( 'manage_options' ) ) {
-					return '<p class="korkwand-error">' . esc_html(
+					return '<p class="zettelkork-error">' . esc_html(
 						sprintf(
 							/* translators: %s: board slug */
 							__( 'Board "%s" not found.', 'zettelkork' ),
@@ -92,16 +92,16 @@ final class Latest {
 			}
 			$boards = array( $board );
 		} else {
-			$terms  = get_terms( array( 'taxonomy' => 'korkwand_board', 'hide_empty' => false ) );
+			$terms  = get_terms( array( 'taxonomy' => 'zettelkork_board', 'hide_empty' => false ) );
 			$boards = is_wp_error( $terms ) ? array() : array_values( array_filter( $terms, static fn( $t ) => $t instanceof \WP_Term ) );
 		}
 
 		self::register_style();
-		wp_enqueue_style( 'korkwand-latest-style' );
+		wp_enqueue_style( 'zettelkork-latest-style' );
 
 		$entries = self::collect( $boards, $count );
 		if ( ! $entries ) {
-			return '<div class="korkwand-latest"><p class="korkwand-latest__empty">'
+			return '<div class="zettelkork-latest"><p class="zettelkork-latest__empty">'
 				. esc_html__( 'Nothing on the board yet.', 'zettelkork' ) . '</p></div>';
 		}
 
@@ -111,7 +111,7 @@ final class Latest {
 		}
 
 		$urls = array();
-		$out  = '<div class="korkwand-latest"><ul class="korkwand-latest__list">';
+		$out  = '<div class="zettelkork-latest"><ul class="zettelkork-latest__list">';
 		foreach ( $entries as $e ) {
 			$pin   = $e['pin'];
 			$board = $e['board'];
@@ -120,10 +120,10 @@ final class Latest {
 			}
 			$label = esc_html( self::label( $pin ) );
 
-			$out .= '<li class="korkwand-latest__item">';
+			$out .= '<li class="zettelkork-latest__item">';
 			$out .= null === $urls[ $board->term_id ]
-				? '<span class="korkwand-latest__label">' . $label . '</span>'
-				: '<a href="' . esc_url( $urls[ $board->term_id ] . '#korkwand-note-' . $pin->ID ) . '">' . $label . '</a>';
+				? '<span class="zettelkork-latest__label">' . $label . '</span>'
+				: '<a href="' . esc_url( $urls[ $board->term_id ] . '#zettelkork-note-' . $pin->ID ) . '">' . $label . '</a>';
 
 			$ts = (int) $e['ts'];
 			if ( $show_date ) {
@@ -133,7 +133,7 @@ final class Latest {
 			if ( $logged_in ) {
 				$name = (string) get_the_author_meta( 'display_name', (int) $pin->post_author );
 				if ( '' !== $name ) {
-					$out .= ' <span class="korkwand-latest__author">' . esc_html( $name ) . '</span>';
+					$out .= ' <span class="zettelkork-latest__author">' . esc_html( $name ) . '</span>';
 				}
 			}
 			$out .= '</li>';
@@ -169,7 +169,7 @@ final class Latest {
 
 	/** Post-it: title. Image note: caption or "Photo". Whitespace collapsed, at most 60 characters. */
 	private static function label( \WP_Post $pin ): string {
-		if ( 'image' === get_post_meta( $pin->ID, '_korkwand_type', true ) ) {
+		if ( 'image' === get_post_meta( $pin->ID, '_zettelkork_type', true ) ) {
 			$text = self::clean( (string) $pin->post_content );
 			if ( '' === $text ) {
 				$text = __( 'Photo', 'zettelkork' );

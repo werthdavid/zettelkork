@@ -2,10 +2,10 @@
 	var el = wp.element.createElement;
 	var __ = wp.i18n.__;
 
-	wp.blocks.registerBlockType( 'korkwand/latest', {
+	wp.blocks.registerBlockType( 'zettelkork/latest', {
 		edit: function ( props ) {
 			var attrs = props.attributes;
-			var boards = Array.isArray( window.korkwandBoards ) ? window.korkwandBoards : [];
+			var boards = Array.isArray( window.zettelkorkBoards ) ? window.zettelkorkBoards : [];
 			var options = [ { label: __( 'All boards', 'zettelkork' ), value: '' } ].concat(
 				boards.map( function ( b ) {
 					return { label: b.name, value: b.slug };
@@ -52,7 +52,7 @@
 					)
 				),
 				el( 'div', wp.blockEditor.useBlockProps(),
-					el( wp.serverSideRender, { block: 'korkwand/latest', attributes: attrs } )
+					el( wp.serverSideRender, { block: 'zettelkork/latest', attributes: attrs } )
 				)
 			);
 		},

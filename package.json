@@ -1,10 +1,10 @@
 {
-	"name": "korkwand",
+	"name": "zettelkork",
 	"version": "0.2.0",
 	"private": true,
 	"scripts": {
 		"env:start": "wp-env start",
-		"test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/korkwand vendor/bin/phpunit",
+		"test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/zettelkork vendor/bin/phpunit",
 		"test:js": "node --test tests/js/*.test.mjs",
 		"build:zip": "sh scripts/build-zip.sh",
 		"bump": "sh scripts/bump-version.sh"
@@ -14,5 +14,5 @@
 	},
 	"license": "GPL-2.0-or-later",
 	"author": "werthdavid",
-	"homepage": "https://github.com/werthdavid/korkwand"
+	"homepage": "https://github.com/werthdavid/zettelkork"
 }

@@ -1,15 +1,15 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * REST API `korkwand/v1`. This is the authorization boundary: every write operation is checked.
+ * REST API `zettelkork/v1`. This is the authorization boundary: every write operation is checked.
  * Authentication: WordPress cookie + X-WP-Nonce (without a valid nonce the user counts as a guest).
  */
 final class Rest {
 
-	public const NS = 'korkwand/v1';
+	public const NS = 'zettelkork/v1';
 
 	public static function register(): void {
 		$slug = '(?P<slug>[a-z0-9_%-]+)';
@@ -72,10 +72,10 @@ final class Rest {
 	public static function can_create() {
 		$uid = get_current_user_id();
 		if ( $uid <= 0 ) {
-			return self::error( 'korkwand_unauthorized', __( 'Please log in.', 'zettelkork' ), 401 );
+			return self::error( 'zettelkork_unauthorized', __( 'Please log in.', 'zettelkork' ), 401 );
 		}
 		if ( ! Permissions::can_post( $uid ) ) {
-			return self::error( 'korkwand_forbidden', __( 'You are not allowed to create notes.', 'zettelkork' ), 403 );
+			return self::error( 'zettelkork_forbidden', __( 'You are not allowed to create notes.', 'zettelkork' ), 403 );
 		}
 		return true;
 	}
@@ -84,14 +84,14 @@ final class Rest {
 	public static function can_modify( \WP_REST_Request $request ) {
 		$uid = get_current_user_id();
 		if ( $uid <= 0 ) {
-			return self::error( 'korkwand_unauthorized', __( 'Please log in.', 'zettelkork' ), 401 );
+			return self::error( 'zettelkork_unauthorized', __( 'Please log in.', 'zettelkork' ), 401 );
 		}
 		$pin = self::find_pin( (int) $request['id'] );
 		if ( is_wp_error( $pin ) ) {
 			return $pin;
 		}
 		if ( ! Permissions::can_edit( $uid, $pin ) ) {
-			return self::error( 'korkwand_forbidden', __( 'You are not allowed to change this note.', 'zettelkork' ), 403 );
+			return self::error( 'zettelkork_forbidden', __( 'You are not allowed to change this note.', 'zettelkork' ), 403 );
 		}
 		return true;
 	}
@@ -134,10 +134,10 @@ final class Rest {
 			if ( self::body_dropped( $request ) ) {
 				return Upload::too_large_error();
 			}
-			return self::error( 'korkwand_invalid', __( 'Invalid note type.', 'zettelkork' ), 400 );
+			return self::error( 'zettelkork_invalid', __( 'Invalid note type.', 'zettelkork' ), 400 );
 		}
 		if ( ! RateLimit::hit( $uid ) ) {
-			return self::error( 'korkwand_rate_limited', __( 'Too many new notes – please try again later.', 'zettelkork' ), 429 );
+			return self::error( 'zettelkork_rate_limited', __( 'Too many new notes – please try again later.', 'zettelkork' ), 429 );
 		}
 
 		// attachment_id is deliberately never taken from the client.
@@ -159,10 +159,10 @@ final class Rest {
 				return Upload::upload_error( (int) $file['error'] );
 			}
 			if ( ! is_array( $file ) || ! isset( $file['tmp_name'] ) || ! is_string( $file['tmp_name'] ) || '' === $file['tmp_name'] ) {
-				return self::error( 'korkwand_invalid', __( 'An image is required.', 'zettelkork' ), 400 );
+				return self::error( 'zettelkork_invalid', __( 'An image is required.', 'zettelkork' ), 400 );
 			}
 			if ( ! self::is_uploaded_file( $file ) ) {
-				return self::error( 'korkwand_upload', __( 'No file was uploaded.', 'zettelkork' ), 400 );
+				return self::error( 'zettelkork_upload', __( 'No file was uploaded.', 'zettelkork' ), 400 );
 			}
 			$attachment_id = Upload::handle( $file, $uid );
 			if ( is_wp_error( $attachment_id ) ) {
@@ -214,7 +214,7 @@ final class Rest {
 			return $pin;
 		}
 		if ( ! Pins::trash( $pin ) ) {
-			return self::error( 'korkwand_error', __( 'The note could not be deleted.', 'zettelkork' ), 500 );
+			return self::error( 'zettelkork_error', __( 'The note could not be deleted.', 'zettelkork' ), 500 );
 		}
 		return new \WP_REST_Response( array( 'deleted' => true ) );
 	}
@@ -228,10 +228,10 @@ final class Rest {
 	 */
 	private static function find_pin( int $id ) {
 		$pin = $id > 0 ? get_post( $id ) : null;
-		if ( ! $pin instanceof \WP_Post || 'korkwand_pin' !== $pin->post_type || 'publish' !== $pin->post_status ) {
+		if ( ! $pin instanceof \WP_Post || 'zettelkork_pin' !== $pin->post_type || 'publish' !== $pin->post_status ) {
 			return self::not_found();
 		}
-		$terms = wp_get_object_terms( $pin->ID, 'korkwand_board' );
+		$terms = wp_get_object_terms( $pin->ID, 'zettelkork_board' );
 		if ( is_wp_error( $terms ) || ! $terms ) {
 			return self::not_found();
 		}
@@ -240,14 +240,14 @@ final class Rest {
 
 	/**
 	 * Checks whether the file is a real HTTP upload (prevents arbitrary server paths
-	 * is processed as tmp_name). Filter `korkwand_is_uploaded_file` (default: is_uploaded_file)
+	 * is processed as tmp_name). Filter `zettelkork_is_uploaded_file` (default: is_uploaded_file)
 	 * exists only as a test seam, since PHPUnit cannot produce real uploads; do not
 	 * override it in production.
 	 *
 	 * @param array<string,mixed> $file
 	 */
 	private static function is_uploaded_file( array $file ): bool {
-		return (bool) apply_filters( 'korkwand_is_uploaded_file', is_uploaded_file( (string) $file['tmp_name'] ), $file );
+		return (bool) apply_filters( 'zettelkork_is_uploaded_file', is_uploaded_file( (string) $file['tmp_name'] ), $file );
 	}
 
 	/**
@@ -263,7 +263,7 @@ final class Rest {
 	}
 
 	private static function not_found(): \WP_Error {
-		return self::error( 'korkwand_not_found', __( 'Not found.', 'zettelkork' ), 404 );
+		return self::error( 'zettelkork_not_found', __( 'Not found.', 'zettelkork' ), 404 );
 	}
 
 	private static function error( string $code, string $message, int $status ): \WP_Error {

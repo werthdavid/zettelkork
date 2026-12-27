@@ -1,5 +1,5 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,25 +23,25 @@ final class Privacy {
 		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 			return;
 		}
-		$content  = '<h2>' . esc_html__( 'Korkwand pinboard', 'zettelkork' ) . '</h2>';
+		$content  = '<h2>' . esc_html__( 'Zettelkork pinboard', 'zettelkork' ) . '</h2>';
 		$content .= '<p class="privacy-policy-tutorial">' . esc_html__( 'Suggested text. Review it and adapt it to how you use the plugin.', 'zettelkork' ) . '</p>';
 		$content .= '<p>' . esc_html__( 'Only users with the Board editor role, editors and administrators can pin notes and photos to a pinboard on this site. For every note we store the user ID of the author, the note text, its position and tilt on the board, the sticky flag and its creation date. Uploaded images are stored in the media library as attachments with the uploader as author; before storage they are re-encoded to remove EXIF and GPS metadata, and they are given random file names.', 'zettelkork' ) . '</p>';
 		$content .= '<p>' . esc_html__( 'Visitors see the notes but the names of their authors are never shown to guests. Author archives answer 404 for every user without published public content (such as posts or pages), so authors cannot be looked up through author URLs. The plugin does not store IP addresses, does not set its own cookies and does not use external services. The limit on new notes per hour is based on the user ID only.', 'zettelkork' ) . '</p>';
 		$content .= '<p>' . esc_html__( 'Notes expire after the lifetime configured for the board unless they are marked sticky. Expired notes are hidden immediately, moved to the trash by a daily job and permanently deleted together with their images when WordPress empties the trash (after 30 days by default). Deleting a board permanently deletes all of its notes and images; notes without a board are permanently deleted by the daily job. On request, notes and images of a user are included in the personal data export and are deleted by the personal data erasure of WordPress. If the email notification of a board is enabled, an email with the note title and the display name of the author is sent to the site administrator.', 'zettelkork' ) . '</p>';
-		wp_add_privacy_policy_content( 'Korkwand', wp_kses_post( $content ) );
+		wp_add_privacy_policy_content( 'Zettelkork', wp_kses_post( $content ) );
 	}
 
 	public static function add_exporter( $exporters ) {
-		$exporters['korkwand'] = array(
-			'exporter_friendly_name' => __( 'Korkwand', 'zettelkork' ),
+		$exporters['zettelkork'] = array(
+			'exporter_friendly_name' => __( 'Zettelkork', 'zettelkork' ),
 			'callback'               => array( self::class, 'exporter' ),
 		);
 		return $exporters;
 	}
 
 	public static function add_eraser( $erasers ) {
-		$erasers['korkwand'] = array(
-			'eraser_friendly_name' => __( 'Korkwand', 'zettelkork' ),
+		$erasers['zettelkork'] = array(
+			'eraser_friendly_name' => __( 'Zettelkork', 'zettelkork' ),
 			'callback'             => array( self::class, 'eraser' ),
 		);
 		return $erasers;
@@ -59,7 +59,7 @@ final class Privacy {
 		// get_posts() defaults to suppress_filters=true.
 		$posts = get_posts(
 			array(
-				'post_type'        => 'korkwand_pin',
+				'post_type'        => 'zettelkork_pin',
 				'post_status'      => array_values( array_unique( array_merge( get_post_stati(), array( 'trash' ) ) ) ),
 				'author'           => $user->ID,
 				'posts_per_page'   => self::PAGE_SIZE,
@@ -75,9 +75,9 @@ final class Privacy {
 			$thumb = (int) get_post_thumbnail_id( $pin->ID );
 			$url   = $thumb ? (string) wp_get_attachment_url( $thumb ) : '';
 			$items[] = array(
-				'group_id'    => 'korkwand',
-				'group_label' => __( 'Korkwand', 'zettelkork' ),
-				'item_id'     => 'korkwand-note-' . $pin->ID,
+				'group_id'    => 'zettelkork',
+				'group_label' => __( 'Zettelkork', 'zettelkork' ),
+				'item_id'     => 'zettelkork-note-' . $pin->ID,
 				'data'        => array(
 					array( 'name' => __( 'Title', 'zettelkork' ), 'value' => wp_specialchars_decode( $pin->post_title, ENT_QUOTES ) ),
 					array( 'name' => __( 'Text', 'zettelkork' ), 'value' => wp_specialchars_decode( $pin->post_content, ENT_QUOTES ) ),

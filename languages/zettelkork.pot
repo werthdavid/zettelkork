@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Zettelkork – Community Pinboard 0.2.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/korkwand\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/zettelkork\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -15,32 +15,32 @@ msgstr ""
 "X-Domain: zettelkork\n"
 
 #. Plugin Name of the plugin
-#: korkwand.php
+#: zettelkork.php
 #: includes/class-model.php:18
 #: includes/class-privacy.php:36
 #: includes/class-privacy.php:44
 #: includes/class-privacy.php:79
 #: blocks/board/edit.js:16
-msgid "Korkwand"
+msgid "Zettelkork"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: korkwand.php
-msgid "https://github.com/werthdavid/korkwand"
+#: zettelkork.php
+msgid "https://github.com/werthdavid/zettelkork"
 msgstr ""
 
 #. Description of the plugin
-#: korkwand.php
+#: zettelkork.php
 msgid "A cork pinboard for WordPress: board editors pin post-it notes and photos, everyone else just looks."
 msgstr ""
 
 #. Author of the plugin
-#: korkwand.php
+#: zettelkork.php
 msgid "werthdavid"
 msgstr ""
 
 #. Author URI of the plugin
-#: korkwand.php
+#: zettelkork.php
 msgid "https://github.com/werthdavid"
 msgstr ""
 
@@ -130,7 +130,7 @@ msgid "Settings"
 msgstr ""
 
 #: includes/class-admin.php:227
-msgid "Korkwand – Settings"
+msgid "Zettelkork – Settings"
 msgstr ""
 
 #: includes/class-admin.php:232
@@ -313,7 +313,7 @@ msgid "A valid image is required."
 msgstr ""
 
 #: includes/class-privacy.php:26
-msgid "Korkwand pinboard"
+msgid "Zettelkork pinboard"
 msgstr ""
 
 #: includes/class-privacy.php:27
@@ -508,7 +508,7 @@ msgid "The image could not be processed."
 msgstr ""
 
 #: includes/class-upload.php:151
-msgid "Korkwand image"
+msgid "Zettelkork image"
 msgstr ""
 
 #: includes/class-upload.php:160
@@ -541,7 +541,7 @@ msgstr ""
 
 #: blocks/board/block.json
 msgctxt "block title"
-msgid "Korkwand board"
+msgid "Zettelkork board"
 msgstr ""
 
 #: blocks/board/block.json
@@ -559,20 +559,20 @@ msgstr ""
 #: blocks/board/block.json
 #: blocks/latest/block.json
 msgctxt "block keyword"
-msgid "korkwand"
+msgid "zettelkork"
 msgstr ""
 
 #: blocks/board/block.json
 msgctxt "block description"
-msgid "Displays a Korkwand pinboard with notes and images."
+msgid "Displays a Zettelkork pinboard with notes and images."
 msgstr ""
 
 #: blocks/latest/block.json
 msgctxt "block title"
-msgid "Korkwand latest notes"
+msgid "Zettelkork latest notes"
 msgstr ""
 
 #: blocks/latest/block.json
 msgctxt "block description"
-msgid "Lists the newest notes of a Korkwand pinboard."
+msgid "Lists the newest notes of a Zettelkork pinboard."
 msgstr ""

@@ -2,9 +2,9 @@
 /**
  * Tests: note authors must not be enumerable through author archives / ?author=N / REST users.
  */
-use Korkwand\Pins;
+use Zettelkork\Pins;
 
-class Korkwand_Test_Authors extends WP_UnitTestCase {
+class Zettelkork_Test_Authors extends WP_UnitTestCase {
 
 	private \WP_Term $board;
 	private int $noter;
@@ -18,12 +18,12 @@ class Korkwand_Test_Authors extends WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		\Korkwand\Permissions::install_caps();
+		\Zettelkork\Permissions::install_caps();
 		$this->set_permalink_structure( '/%postname%/' );
 		create_initial_taxonomies();
-		$id           = self::factory()->term->create( array( 'taxonomy' => 'korkwand_board', 'name' => 'Test', 'slug' => 'test' ) );
-		$this->board  = get_term( $id, 'korkwand_board' );
-		$this->noter  = self::factory()->user->create( array( 'role' => 'korkwand_editor', 'user_login' => 'noteauthor', 'display_name' => 'Geheim Zettel' ) );
+		$id           = self::factory()->term->create( array( 'taxonomy' => 'zettelkork_board', 'name' => 'Test', 'slug' => 'test' ) );
+		$this->board  = get_term( $id, 'zettelkork_board' );
+		$this->noter  = self::factory()->user->create( array( 'role' => 'zettelkork_editor', 'user_login' => 'noteauthor', 'display_name' => 'Geheim Zettel' ) );
 		$this->writer = self::factory()->user->create( array( 'role' => 'editor', 'user_login' => 'blogwriter', 'display_name' => 'Offen Schreiber' ) );
 		Pins::create( $this->board, $this->noter, array( 'type' => 'postit', 'title' => 'Zettel', 'text' => 't' ) );
 		self::factory()->post->create( array( 'post_author' => $this->writer, 'post_status' => 'publish' ) );

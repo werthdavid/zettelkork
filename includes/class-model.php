@@ -1,21 +1,21 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the post type `korkwand_pin`, the taxonomy `korkwand_board` and post/term meta.
+ * Registers the post type `zettelkork_pin`, the taxonomy `zettelkork_board` and post/term meta.
  */
 final class Model {
 
 	public static function register(): void {
 		register_post_type(
-			'korkwand_pin',
+			'zettelkork_pin',
 			array(
 				'labels'          => array(
 					'name'          => __( 'Notes', 'zettelkork' ),
 					'singular_name' => __( 'Note', 'zettelkork' ),
-					'menu_name'     => __( 'Korkwand', 'zettelkork' ),
+					'menu_name'     => __( 'Zettelkork', 'zettelkork' ),
 					'all_items'     => __( 'All Notes', 'zettelkork' ),
 					'add_new_item'  => __( 'Add New Note', 'zettelkork' ),
 					'edit_item'     => __( 'Edit Note', 'zettelkork' ),
@@ -26,7 +26,7 @@ final class Model {
 				'show_ui'         => true,
 				'show_in_rest'    => false,
 				'supports'        => array( 'title', 'author', 'thumbnail' ),
-				'capability_type' => array( 'korkwand_pin', 'korkwand_pins' ),
+				'capability_type' => array( 'zettelkork_pin', 'zettelkork_pins' ),
 				// Notes are created only in the front end; in the back end they can be reviewed, edited and deleted.
 				'capabilities'    => array( 'create_posts' => 'do_not_allow' ),
 				'map_meta_cap'    => true,
@@ -35,8 +35,8 @@ final class Model {
 		);
 
 		register_taxonomy(
-			'korkwand_board',
-			'korkwand_pin',
+			'zettelkork_board',
+			'zettelkork_pin',
 			array(
 				'labels'            => array(
 					'name'                       => __( 'Boards', 'zettelkork' ),
@@ -77,30 +77,30 @@ final class Model {
 		);
 
 		$post_meta = array(
-			'_korkwand_type'     => array(
+			'_zettelkork_type'     => array(
 				'type'              => 'string',
 				'sanitize_callback' => 'sanitize_key',
 			),
-			'_korkwand_x'        => array(
+			'_zettelkork_x'        => array(
 				'type'              => 'integer',
 				'sanitize_callback' => 'absint',
 			),
-			'_korkwand_y'        => array(
+			'_zettelkork_y'        => array(
 				'type'              => 'integer',
 				'sanitize_callback' => 'absint',
 			),
-			'_korkwand_rotation' => array(
+			'_zettelkork_rotation' => array(
 				'type'              => 'integer',
 				'sanitize_callback' => array( self::class, 'sanitize_rotation' ),
 			),
-			'_korkwand_sticky'   => array(
+			'_zettelkork_sticky'   => array(
 				'type'              => 'boolean',
 				'sanitize_callback' => 'rest_sanitize_boolean',
 			),
 		);
 		foreach ( $post_meta as $key => $args ) {
 			register_post_meta(
-				'korkwand_pin',
+				'zettelkork_pin',
 				$key,
 				$args + array(
 					'single'       => true,
@@ -110,16 +110,16 @@ final class Model {
 		}
 
 		$term_meta = array(
-			'korkwand_lifetime_days' => 'integer',
-			'korkwand_height'        => 'integer',
-			'korkwand_max_pins'      => 'integer',
-			'korkwand_notify'        => 'boolean',
-			'korkwand_page_id'       => 'integer',
-			'korkwand_auto_page_id'  => 'integer',
+			'zettelkork_lifetime_days' => 'integer',
+			'zettelkork_height'        => 'integer',
+			'zettelkork_max_pins'      => 'integer',
+			'zettelkork_notify'        => 'boolean',
+			'zettelkork_page_id'       => 'integer',
+			'zettelkork_auto_page_id'  => 'integer',
 		);
 		foreach ( $term_meta as $key => $type ) {
 			register_term_meta(
-				'korkwand_board',
+				'zettelkork_board',
 				$key,
 				array(
 					'type'         => $type,

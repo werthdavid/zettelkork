@@ -1,6 +1,6 @@
 {
-	"name": "korkwand/korkwand",
-	"description": "Korkwand: a cork pinboard with post-it notes and images for WordPress",
+	"name": "zettelkork/zettelkork",
+	"description": "Zettelkork: a cork pinboard with post-it notes and images for WordPress",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require": {
@@ -13,7 +13,7 @@
 	"config": {
 		"allow-plugins": {}
 	},
-	"homepage": "https://github.com/werthdavid/korkwand",
+	"homepage": "https://github.com/werthdavid/zettelkork",
 	"authors": [
 		{
 			"name": "werthdavid",

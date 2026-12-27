@@ -1,5 +1,5 @@
 // Lightbox: <dialog> with a large image; Esc or a click closes it.
-import { t } from 'korkwand-i18n';
+import { t } from 'zettelkork-i18n';
 
 let dlg = null;
 let lastTrigger = null;
@@ -7,7 +7,7 @@ let lastTrigger = null;
 function ensure() {
 	if (dlg) return dlg;
 	dlg = document.createElement('dialog');
-	dlg.className = 'korkwand-lightbox-dialog';
+	dlg.className = 'zettelkork-lightbox-dialog';
 	dlg.setAttribute('aria-label', t('imageView'));
 	Object.assign(dlg.style, { padding: '0', border: '0', background: 'transparent', maxWidth: '96vw', maxHeight: '96vh', overflow: 'visible' });
 

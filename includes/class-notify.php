@@ -1,5 +1,5 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ final class Notify {
 			$link
 		);
 
-		$term       = wp_get_object_terms( (int) $pin->ID, 'korkwand_board' );
+		$term       = wp_get_object_terms( (int) $pin->ID, 'zettelkork_board' );
 		$board_name = ( ! is_wp_error( $term ) && $term && $term[0] instanceof \WP_Term ) ? $term[0]->name : '';
 		$subject    = sprintf(
 			/* translators: %s: board name */

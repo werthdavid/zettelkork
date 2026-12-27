@@ -1,5 +1,5 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -11,7 +11,7 @@ final class Cleanup {
 	private const BATCH = 100;
 
 	public static function register(): void {
-		add_action( 'korkwand_daily_cleanup', array( self::class, 'daily' ) );
+		add_action( 'zettelkork_daily_cleanup', array( self::class, 'daily' ) );
 		add_action( 'pre_delete_term', array( self::class, 'delete_board_pins' ), 10, 2 );
 		add_action( 'before_delete_post', array( self::class, 'delete_attachment' ) );
 		add_action( 'delete_user', array( self::class, 'delete_user_pins' ) );
@@ -32,7 +32,7 @@ final class Cleanup {
 	 * @param string     $taxonomy Taxonomy.
 	 */
 	public static function delete_board_pins( $term_id, $taxonomy ): int {
-		if ( 'korkwand_board' !== $taxonomy ) {
+		if ( 'zettelkork_board' !== $taxonomy ) {
 			return 0;
 		}
 		return self::delete_matching(
@@ -40,7 +40,7 @@ final class Cleanup {
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- board scoping needs the board taxonomy; runs only when a board is deleted.
 				'tax_query' => array(
 					array(
-						'taxonomy' => 'korkwand_board',
+						'taxonomy' => 'zettelkork_board',
 						'field'    => 'term_id',
 						'terms'    => array( (int) $term_id ),
 					),
@@ -56,7 +56,7 @@ final class Cleanup {
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- finds notes without any board; daily job, capped batches.
 				'tax_query' => array(
 					array(
-						'taxonomy' => 'korkwand_board',
+						'taxonomy' => 'zettelkork_board',
 						'operator' => 'NOT EXISTS',
 					),
 				),
@@ -76,7 +76,7 @@ final class Cleanup {
 			// get_posts() defaults to suppress_filters=true.
 			$ids = get_posts(
 				$extra + array(
-					'post_type'      => 'korkwand_pin',
+					'post_type'      => 'zettelkork_pin',
 					'post_status'    => array_values( array_unique( array_merge( get_post_stati(), array( 'trash' ) ) ) ),
 					'posts_per_page' => self::BATCH,
 					'fields'         => 'ids',
@@ -104,7 +104,7 @@ final class Cleanup {
 	public static function trash_expired(): int {
 		$boards = get_terms(
 			array(
-				'taxonomy'   => 'korkwand_board',
+				'taxonomy'   => 'zettelkork_board',
 				'hide_empty' => false,
 			)
 		);
@@ -121,7 +121,7 @@ final class Cleanup {
 				// get_posts() defaults to suppress_filters=true.
 				$ids = get_posts(
 					array(
-						'post_type'        => 'korkwand_pin',
+						'post_type'        => 'zettelkork_pin',
 						'post_status'      => 'publish',
 						'posts_per_page'   => self::BATCH,
 						'fields'           => 'ids',
@@ -133,7 +133,7 @@ final class Cleanup {
 						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- board scoping needs the board taxonomy; result sets are small and capped.
 						'tax_query'        => array(
 							array(
-								'taxonomy' => 'korkwand_board',
+								'taxonomy' => 'zettelkork_board',
 								'field'    => 'term_id',
 								'terms'    => array( $board->term_id ),
 							),
@@ -148,11 +148,11 @@ final class Cleanup {
 						'meta_query'       => array(
 							'relation' => 'OR',
 							array(
-								'key'     => '_korkwand_sticky',
+								'key'     => '_zettelkork_sticky',
 								'compare' => 'NOT EXISTS',
 							),
 							array(
-								'key'     => '_korkwand_sticky',
+								'key'     => '_zettelkork_sticky',
 								'value'   => '1',
 								'compare' => '!=',
 							),
@@ -174,12 +174,12 @@ final class Cleanup {
 
 	/**
 	 * When a note is permanently deleted, remove its image. Only attachments from the plugin upload
-	 * (meta `_korkwand_upload`) that are not used anywhere else are deleted.
+	 * (meta `_zettelkork_upload`) that are not used anywhere else are deleted.
 	 * Media library images are left untouched.
 	 */
 	public static function delete_attachment( $post_id ): void {
 		$post_id = (int) $post_id;
-		if ( 'korkwand_pin' !== get_post_type( $post_id ) ) {
+		if ( 'zettelkork_pin' !== get_post_type( $post_id ) ) {
 			return;
 		}
 		$thumb = (int) get_post_meta( $post_id, '_thumbnail_id', true );
@@ -187,7 +187,7 @@ final class Cleanup {
 			return;
 		}
 		$att = get_post( $thumb );
-		if ( ! $att || 'attachment' !== $att->post_type || ! get_post_meta( $thumb, '_korkwand_upload', true ) ) {
+		if ( ! $att || 'attachment' !== $att->post_type || ! get_post_meta( $thumb, '_zettelkork_upload', true ) ) {
 			return;
 		}
 		$parent = (int) $att->post_parent;
@@ -230,7 +230,7 @@ final class Cleanup {
 			return 0;
 		}
 		$count = self::delete_batch( $user_id, 0 );
-		delete_transient( 'korkwand_rl_' . $user_id );
+		delete_transient( 'zettelkork_rl_' . $user_id );
 		return $count;
 	}
 
@@ -265,7 +265,7 @@ final class Cleanup {
 	/** @return array<string,mixed> */
 	private static function user_pins_query( int $user_id, int $per ): array {
 		return array(
-			'post_type'        => 'korkwand_pin',
+			'post_type'        => 'zettelkork_pin',
 			'post_status'      => array_values( array_unique( array_merge( get_post_stati(), array( 'trash' ) ) ) ),
 			'author'           => $user_id,
 			'posts_per_page'   => $per,
@@ -280,14 +280,14 @@ final class Cleanup {
 	 * Uninstall (called from uninstall.php).
 	 */
 	public static function uninstall(): void {
-		$purge = get_option( 'korkwand_delete_data_on_uninstall', '1' );
+		$purge = get_option( 'zettelkork_delete_data_on_uninstall', '1' );
 
 		if ( '1' === (string) $purge ) {
 			// Hooks are not registered during uninstall: make sure the image cleanup runs.
 			if ( ! has_action( 'before_delete_post', array( self::class, 'delete_attachment' ) ) ) {
 				add_action( 'before_delete_post', array( self::class, 'delete_attachment' ) );
 			}
-			if ( ! post_type_exists( 'korkwand_pin' ) || ! taxonomy_exists( 'korkwand_board' ) ) {
+			if ( ! post_type_exists( 'zettelkork_pin' ) || ! taxonomy_exists( 'zettelkork_board' ) ) {
 				Model::register();
 			}
 			$failed = array();
@@ -295,7 +295,7 @@ final class Cleanup {
 				// get_posts() defaults to suppress_filters=true.
 				$ids = get_posts(
 					array(
-						'post_type'        => 'korkwand_pin',
+						'post_type'        => 'zettelkork_pin',
 						'post_status'      => array_values( array_unique( array_merge( get_post_stati(), array( 'trash' ) ) ) ),
 						'posts_per_page'   => self::BATCH,
 						'fields'           => 'ids',
@@ -315,21 +315,21 @@ final class Cleanup {
 
 			$terms = get_terms(
 				array(
-					'taxonomy'   => 'korkwand_board',
+					'taxonomy'   => 'zettelkork_board',
 					'hide_empty' => false,
 					'fields'     => 'ids',
 				)
 			);
 			if ( ! is_wp_error( $terms ) ) {
 				foreach ( $terms as $term_id ) {
-					wp_delete_term( (int) $term_id, 'korkwand_board' );
+					wp_delete_term( (int) $term_id, 'zettelkork_board' );
 				}
 			}
 		}
 
 		Permissions::remove_caps();
-		wp_clear_scheduled_hook( 'korkwand_daily_cleanup' );
-		delete_option( 'korkwand_delete_data_on_uninstall' );
+		wp_clear_scheduled_hook( 'zettelkork_daily_cleanup' );
+		delete_option( 'zettelkork_delete_data_on_uninstall' );
 
 		// Rate-limit transients are keyed by user ID: delete them per key (works with and without a
 		// persistent object cache and needs no global cache flush). Users are read in pages of IDs.
@@ -345,7 +345,7 @@ final class Cleanup {
 				)
 			);
 			foreach ( $user_ids as $user_id ) {
-				delete_transient( 'korkwand_rl_' . (int) $user_id );
+				delete_transient( 'zettelkork_rl_' . (int) $user_id );
 			}
 			++$page;
 		} while ( count( $user_ids ) >= 500 );

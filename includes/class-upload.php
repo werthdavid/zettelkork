@@ -3,7 +3,7 @@
  * Validated image upload (JPEG/PNG/WebP, max. 8 MB) with metadata stripping.
  */
 
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ class Upload {
 	}
 
 	private static function error( string $message ): \WP_Error {
-		return new \WP_Error( 'korkwand_upload', $message, array( 'status' => 400 ) );
+		return new \WP_Error( 'zettelkork_upload', $message, array( 'status' => 400 ) );
 	}
 
 	/**
@@ -34,7 +34,7 @@ class Upload {
 			return;
 		}
 		$id = (int) get_queried_object_id();
-		if ( $id > 0 && get_post_meta( $id, '_korkwand_upload', true ) ) {
+		if ( $id > 0 && get_post_meta( $id, '_zettelkork_upload', true ) ) {
 			global $wp_query;
 			$wp_query->set_404();
 			status_header( 404 );
@@ -72,7 +72,7 @@ class Upload {
 	 *
 	 * @param array $file    Entry in $_FILES format.
 	 * @param int   $user_id Author of the attachment.
-	 * @return int|\WP_Error Attachment ID or error (code korkwand_upload, status 400).
+	 * @return int|\WP_Error Attachment ID or error (code zettelkork_upload, status 400).
 	 */
 	public static function handle( array $file, int $user_id ) {
 		$mimes = self::mimes();
@@ -123,7 +123,7 @@ class Upload {
 			'image/webp' => 'webp',
 		);
 		$ext          = $exts[ $check['type'] ];
-		$file['name'] = 'korkwand-' . wp_generate_password( 12, false ) . '.' . $ext;
+		$file['name'] = 'zettelkork-' . wp_generate_password( 12, false ) . '.' . $ext;
 
 		// 3. Move the cleaned file into the media library.
 		$moved = wp_handle_sideload(
@@ -145,7 +145,7 @@ class Upload {
 			array(
 				'post_author'    => $user_id,
 				'post_mime_type' => $mime,
-				'post_title'     => __( 'Korkwand image', 'zettelkork' ),
+				'post_title'     => __( 'Zettelkork image', 'zettelkork' ),
 				'post_status'    => 'inherit',
 			),
 			$path,
@@ -156,7 +156,7 @@ class Upload {
 			wp_delete_file( $path );
 			return self::error( __( 'The image could not be saved.', 'zettelkork' ) );
 		}
-		update_post_meta( $id, '_korkwand_upload', 1 );
+		update_post_meta( $id, '_zettelkork_upload', 1 );
 		require_once ABSPATH . 'wp-admin/includes/image.php'; // wp_generate_attachment_metadata().
 		wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $path ) );
 

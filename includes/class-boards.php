@@ -1,10 +1,10 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Access to boards (terms of the `korkwand_board` taxonomy) and their settings.
+ * Access to boards (terms of the `zettelkork_board` taxonomy) and their settings.
  */
 final class Boards {
 
@@ -17,7 +17,7 @@ final class Boards {
 	);
 
 	/** Prefix of the term meta storage keys (the array keys of settings() stay unprefixed). */
-	private const META_PREFIX = 'korkwand_';
+	private const META_PREFIX = 'zettelkork_';
 
 	private const LIMITS = array(
 		'lifetime_days' => array( 1, 3650 ),
@@ -36,7 +36,7 @@ final class Boards {
 		if ( '' === $slug ) {
 			return null;
 		}
-		$term = get_term_by( 'slug', $slug, 'korkwand_board' );
+		$term = get_term_by( 'slug', $slug, 'zettelkork_board' );
 		return $term instanceof \WP_Term ? $term : null;
 	}
 
@@ -50,7 +50,7 @@ final class Boards {
 			$value       = ( '' === $raw || false === $raw ) ? self::DEFAULTS[ $key ] : (int) $raw;
 			$out[ $key ] = self::clamp( $value, $limits[0], $limits[1] );
 		}
-		$raw           = get_term_meta( $term->term_id, 'korkwand_notify', true );
+		$raw           = get_term_meta( $term->term_id, 'zettelkork_notify', true );
 		$out['notify'] = '' === $raw ? (bool) self::DEFAULTS['notify'] : (bool) (int) $raw;
 
 		return $out;
@@ -71,7 +71,7 @@ final class Boards {
 			update_term_meta( $term_id, self::META_PREFIX . $key, $value );
 		}
 		if ( array_key_exists( 'notify', $raw ) ) {
-			update_term_meta( $term_id, 'korkwand_notify', rest_sanitize_boolean( $raw['notify'] ) ? 1 : 0 );
+			update_term_meta( $term_id, 'zettelkork_notify', rest_sanitize_boolean( $raw['notify'] ) ? 1 : 0 );
 		}
 	}
 
@@ -81,7 +81,7 @@ final class Boards {
 	public static function page_url( \WP_Term $term ): ?string {
 		$candidates = array(
 			self::settings( $term )['page_id'],
-			(int) get_term_meta( $term->term_id, 'korkwand_auto_page_id', true ),
+			(int) get_term_meta( $term->term_id, 'zettelkork_auto_page_id', true ),
 		);
 		foreach ( $candidates as $id ) {
 			if ( $id > 0 && 'publish' === get_post_status( $id ) && ! post_password_required( $id ) ) {
@@ -113,7 +113,7 @@ final class Boards {
 		// A page that no longer embeds its board stops being its auto page.
 		foreach ( self::boards_with_auto_page( (int) $post_id ) as $term ) {
 			if ( ! in_array( $term->slug, $slugs, true ) ) {
-				delete_term_meta( $term->term_id, 'korkwand_auto_page_id' );
+				delete_term_meta( $term->term_id, 'zettelkork_auto_page_id' );
 			}
 		}
 
@@ -122,11 +122,11 @@ final class Boards {
 			if ( ! $term || self::settings( $term )['page_id'] > 0 ) {
 				continue;
 			}
-			$old = (int) get_term_meta( $term->term_id, 'korkwand_auto_page_id', true );
+			$old = (int) get_term_meta( $term->term_id, 'zettelkork_auto_page_id', true );
 			if ( $old > 0 && $old !== (int) $post_id && self::is_valid_auto_page( $old, $term->slug ) ) {
 				continue;
 			}
-			update_term_meta( $term->term_id, 'korkwand_auto_page_id', (int) $post_id );
+			update_term_meta( $term->term_id, 'zettelkork_auto_page_id', (int) $post_id );
 		}
 	}
 
@@ -139,7 +139,7 @@ final class Boards {
 	/** Clears `auto_page_id` of every board that points to this post. */
 	public static function clear_auto_page( $post_id ): void {
 		foreach ( self::boards_with_auto_page( (int) $post_id ) as $term ) {
-			delete_term_meta( $term->term_id, 'korkwand_auto_page_id' );
+			delete_term_meta( $term->term_id, 'zettelkork_auto_page_id' );
 		}
 	}
 
@@ -149,9 +149,9 @@ final class Boards {
 	private static function boards_with_auto_page( int $post_id ): array {
 		$terms = get_terms(
 			array(
-				'taxonomy'   => 'korkwand_board',
+				'taxonomy'   => 'zettelkork_board',
 				'hide_empty' => false,
-				'meta_key'   => 'korkwand_auto_page_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- looks up the few boards (terms) that point at one page; term tables are small.
+				'meta_key'   => 'zettelkork_auto_page_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- looks up the few boards (terms) that point at one page; term tables are small.
 				'meta_value' => $post_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- see meta_key above.
 			)
 		);
@@ -166,13 +166,13 @@ final class Boards {
 	}
 
 	/**
-	 * Board slugs embedded via [korkwand board="..."] or the korkwand/board block (nested blocks included).
+	 * Board slugs embedded via [zettelkork board="..."] or the zettelkork/board block (nested blocks included).
 	 *
 	 * @return string[]
 	 */
 	public static function embedded_slugs( string $content ): array {
 		$slugs = array();
-		if ( false !== stripos( $content, '[korkwand' ) && preg_match_all( '/' . get_shortcode_regex( array( 'korkwand' ) ) . '/', $content, $m, PREG_SET_ORDER ) ) {
+		if ( false !== stripos( $content, '[zettelkork' ) && preg_match_all( '/' . get_shortcode_regex( array( 'zettelkork' ) ) . '/', $content, $m, PREG_SET_ORDER ) ) {
 			foreach ( $m as $match ) {
 				$atts = shortcode_parse_atts( $match[3] );
 				if ( is_array( $atts ) && ! empty( $atts['board'] ) ) {
@@ -180,10 +180,10 @@ final class Boards {
 				}
 			}
 		}
-		if ( false !== strpos( $content, 'wp:korkwand/board' ) ) {
+		if ( false !== strpos( $content, 'wp:zettelkork/board' ) ) {
 			$walk = static function ( array $blocks ) use ( &$walk, &$slugs ): void {
 				foreach ( $blocks as $block ) {
-					if ( 'korkwand/board' === ( $block['blockName'] ?? '' ) && ! empty( $block['attrs']['board'] ) ) {
+					if ( 'zettelkork/board' === ( $block['blockName'] ?? '' ) && ! empty( $block['attrs']['board'] ) ) {
 						$slugs[] = sanitize_title( (string) $block['attrs']['board'] );
 					}
 					if ( ! empty( $block['innerBlocks'] ) ) {

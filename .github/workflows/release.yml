@@ -1,7 +1,7 @@
 name: Test and release
 
 # On every push to main: run the tests, build dist/zettelkork.zip and attach it
-# to the GitHub release for the plugin version in korkwand.php (tag v<version>).
+# to the GitHub release for the plugin version in zettelkork.php (tag v<version>).
 # A new version creates a new release; further pushes with the same version
 # replace the ZIP of that release.
 
@@ -36,7 +36,7 @@ jobs:
         run: npx wp-env start
 
       - name: Install composer dependencies
-        run: npx wp-env run tests-cli --env-cwd=wp-content/plugins/korkwand composer install --no-interaction --no-progress
+        run: npx wp-env run tests-cli --env-cwd=wp-content/plugins/zettelkork composer install --no-interaction --no-progress
 
       - name: PHP tests
         run: npm run test:php
@@ -53,11 +53,11 @@ jobs:
         id: version
         run: |
           set -eu
-          VERSION=$(sed -n 's/^[ *]*Version:[[:space:]]*//p' korkwand.php | head -n1 | tr -d '[:space:]')
+          VERSION=$(sed -n 's/^[ *]*Version:[[:space:]]*//p' zettelkork.php | head -n1 | tr -d '[:space:]')
           STABLE=$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt | head -n1 | tr -d '[:space:]')
           echo "Header: $VERSION, Stable tag: $STABLE"
           if [ -z "$VERSION" ] || [ "$VERSION" != "$STABLE" ]; then
-            echo "::error::Version mismatch between korkwand.php header and readme.txt Stable tag - run: npm run bump <version>"
+            echo "::error::Version mismatch between zettelkork.php header and readme.txt Stable tag - run: npm run bump <version>"
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -81,6 +81,6 @@ jobs:
             echo "Creating release $TAG."
             gh release create "$TAG" "$ZIP" \
               --target "$GITHUB_SHA" \
-              --title "Korkwand $TAG" \
+              --title "Zettelkork $TAG" \
               --generate-notes
           fi

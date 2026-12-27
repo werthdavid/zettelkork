@@ -1,10 +1,10 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Domain service for notes (post type `korkwand_pin`): create, update, query, serialize.
+ * Domain service for notes (post type `zettelkork_pin`): create, update, query, serialize.
  * Authorization (except `sticky`) is up to the caller (REST via Permissions).
  */
 final class Pins {
@@ -53,7 +53,7 @@ final class Pins {
 
 		$post_id = self::write_post(
 			array(
-				'post_type'    => 'korkwand_pin',
+				'post_type'    => 'zettelkork_pin',
 				'post_status'  => 'publish',
 				'post_author'  => $user_id,
 				'post_title'   => $title,
@@ -64,12 +64,12 @@ final class Pins {
 			return $post_id;
 		}
 
-		update_post_meta( $post_id, '_korkwand_type', $type );
-		update_post_meta( $post_id, '_korkwand_x', $x );
-		update_post_meta( $post_id, '_korkwand_y', $y );
-		update_post_meta( $post_id, '_korkwand_rotation', random_int( -6, 6 ) );
-		update_post_meta( $post_id, '_korkwand_sticky', 0 );
-		wp_set_object_terms( $post_id, array( $board->term_id ), 'korkwand_board' );
+		update_post_meta( $post_id, '_zettelkork_type', $type );
+		update_post_meta( $post_id, '_zettelkork_x', $x );
+		update_post_meta( $post_id, '_zettelkork_y', $y );
+		update_post_meta( $post_id, '_zettelkork_rotation', random_int( -6, 6 ) );
+		update_post_meta( $post_id, '_zettelkork_sticky', 0 );
+		wp_set_object_terms( $post_id, array( $board->term_id ), 'zettelkork_board' );
 		if ( $thumb ) {
 			set_post_thumbnail( $post_id, $thumb );
 			// Assign an unassigned image to the note (media library images with a parent post stay unchanged).
@@ -120,15 +120,15 @@ final class Pins {
 
 		if ( isset( $data['x'] ) || isset( $data['y'] ) ) {
 			$height = self::board_height( $pin );
-			$x      = isset( $data['x'] ) ? (int) $data['x'] : (int) get_post_meta( $pin->ID, '_korkwand_x', true );
-			$y      = isset( $data['y'] ) ? (int) $data['y'] : (int) get_post_meta( $pin->ID, '_korkwand_y', true );
+			$x      = isset( $data['x'] ) ? (int) $data['x'] : (int) get_post_meta( $pin->ID, '_zettelkork_x', true );
+			$y      = isset( $data['y'] ) ? (int) $data['y'] : (int) get_post_meta( $pin->ID, '_zettelkork_y', true );
 			list( $x, $y ) = self::clamp_position( $x, $y, $height );
-			update_post_meta( $pin->ID, '_korkwand_x', $x );
-			update_post_meta( $pin->ID, '_korkwand_y', $y );
+			update_post_meta( $pin->ID, '_zettelkork_x', $x );
+			update_post_meta( $pin->ID, '_zettelkork_y', $y );
 		}
 
 		if ( array_key_exists( 'sticky', $data ) && Permissions::can_moderate( $user_id ) ) {
-			update_post_meta( $pin->ID, '_korkwand_sticky', rest_sanitize_boolean( $data['sticky'] ) ? 1 : 0 );
+			update_post_meta( $pin->ID, '_zettelkork_sticky', rest_sanitize_boolean( $data['sticky'] ) ? 1 : 0 );
 		}
 
 		clean_post_cache( $pin->ID );
@@ -160,7 +160,7 @@ final class Pins {
 		$s     = Boards::settings( $board );
 		$limit = $s['max_pins'];
 		$base  = array(
-			'post_type'              => 'korkwand_pin',
+			'post_type'              => 'zettelkork_pin',
 			'post_status'            => 'publish',
 			'orderby'                => 'date',
 			'order'                  => 'DESC',
@@ -170,7 +170,7 @@ final class Pins {
 			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- board scoping needs the board taxonomy; result sets are small and capped.
 			'tax_query'              => array(
 				array(
-					'taxonomy' => 'korkwand_board',
+					'taxonomy' => 'zettelkork_board',
 					'field'    => 'term_id',
 					'terms'    => array( $board->term_id ),
 				),
@@ -183,7 +183,7 @@ final class Pins {
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- sticky flag / featured image lookup is stored as post meta; result sets are small and capped.
 				'meta_query'     => array(
 					array(
-						'key'   => '_korkwand_sticky',
+						'key'   => '_zettelkork_sticky',
 						'value' => '1',
 					),
 				),
@@ -201,11 +201,11 @@ final class Pins {
 			'meta_query'     => array(
 				'relation' => 'OR',
 				array(
-					'key'     => '_korkwand_sticky',
+					'key'     => '_zettelkork_sticky',
 					'compare' => 'NOT EXISTS',
 				),
 				array(
-					'key'   => '_korkwand_sticky',
+					'key'   => '_zettelkork_sticky',
 					'value' => '1',
 					'compare' => '!=',
 				),
@@ -249,9 +249,9 @@ final class Pins {
 			'type'         => $type,
 			'title'        => self::decode( (string) $pin->post_title ),
 			'text'         => self::decode( (string) $pin->post_content ),
-			'x'            => (int) get_post_meta( $pin->ID, '_korkwand_x', true ),
-			'y'            => (int) get_post_meta( $pin->ID, '_korkwand_y', true ),
-			'rotation'     => (int) get_post_meta( $pin->ID, '_korkwand_rotation', true ),
+			'x'            => (int) get_post_meta( $pin->ID, '_zettelkork_x', true ),
+			'y'            => (int) get_post_meta( $pin->ID, '_zettelkork_y', true ),
+			'rotation'     => (int) get_post_meta( $pin->ID, '_zettelkork_rotation', true ),
 			'sticky'       => self::is_sticky( $pin ),
 			'image'        => 'image' === $type ? self::image_of( $pin ) : null,
 			'can_edit'     => Permissions::can_edit( $viewer_id, $pin ),
@@ -267,7 +267,7 @@ final class Pins {
 	/* ---------------------------------------------------------------- */
 
 	private static function invalid( string $message ): \WP_Error {
-		return new \WP_Error( 'korkwand_invalid', $message, array( 'status' => 400 ) );
+		return new \WP_Error( 'zettelkork_invalid', $message, array( 'status' => 400 ) );
 	}
 
 	/**
@@ -332,16 +332,16 @@ final class Pins {
 	}
 
 	private static function type_of( \WP_Post $pin ): string {
-		$type = get_post_meta( $pin->ID, '_korkwand_type', true );
+		$type = get_post_meta( $pin->ID, '_zettelkork_type', true );
 		return in_array( $type, self::TYPES, true ) ? $type : 'postit';
 	}
 
 	private static function is_sticky( \WP_Post $pin ): bool {
-		return (bool) (int) get_post_meta( $pin->ID, '_korkwand_sticky', true );
+		return (bool) (int) get_post_meta( $pin->ID, '_zettelkork_sticky', true );
 	}
 
 	private static function board_of( \WP_Post $pin ): ?\WP_Term {
-		$terms = wp_get_object_terms( $pin->ID, 'korkwand_board' );
+		$terms = wp_get_object_terms( $pin->ID, 'zettelkork_board' );
 		return ( ! is_wp_error( $terms ) && $terms && $terms[0] instanceof \WP_Term ) ? $terms[0] : null;
 	}
 

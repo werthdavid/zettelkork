@@ -1,5 +1,5 @@
-// REST client for korkwand/v1. Errors: ApiError (message from the server) or SessionExpiredError.
-import { t } from 'korkwand-i18n';
+// REST client for zettelkork/v1. Errors: ApiError (message from the server) or SessionExpiredError.
+import { t } from 'zettelkork-i18n';
 
 export class SessionExpiredError extends Error {
 	constructor() {
@@ -18,7 +18,7 @@ export class ApiError extends Error {
 }
 
 async function request(path, options = {}) {
-	const cfg = window.Korkwand || {};
+	const cfg = window.Zettelkork || {};
 	const headers = { 'X-WP-Nonce': cfg.nonce || '', Accept: 'application/json' };
 	if (options.json !== undefined) {
 		headers['Content-Type'] = 'application/json';
@@ -32,7 +32,7 @@ async function request(path, options = {}) {
 			body: options.json !== undefined ? JSON.stringify(options.json) : options.body,
 		});
 	} catch (e) {
-		throw new ApiError(t('networkError'), 'korkwand_network', 0);
+		throw new ApiError(t('networkError'), 'zettelkork_network', 0);
 	}
 	let data = null;
 	try {
