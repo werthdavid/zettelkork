@@ -89,7 +89,7 @@ class Korkwand_Test_Permissions extends WP_UnitTestCase {
 
 	public function test_role_display_name_follows_current_locale() {
 		$this->assertNotFalse( has_action( 'init', array( \Korkwand\Permissions::class, 'localize_role_name' ) ) );
-		$filter = static fn( $t, $text, $domain ) => ( 'korkwand' === $domain && 'Board editor' === $text ) ? 'Pinnwand-Redaktion' : $t;
+		$filter = static fn( $t, $text, $domain ) => ( 'zettelkork' === $domain && 'Board editor' === $text ) ? 'Pinnwand-Redaktion' : $t;
 		add_filter( 'gettext', $filter, 10, 3 );
 		\Korkwand\Permissions::localize_role_name();
 		remove_filter( 'gettext', $filter, 10 );

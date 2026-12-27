@@ -1,4 +1,4 @@
-=== Korkwand ===
+=== Zettelkork – Community Pinboard ===
 Contributors: werthdavid
 Tags: pinboard, notes, corkboard, community, members
 Requires at least: 6.5
@@ -12,7 +12,7 @@ A cork pinboard for your site: board editors pin post-it notes and photos, every
 
 == Description ==
 
-Korkwand adds a cork pinboard to your WordPress site. Users with the Board editor role (and editors and administrators) pin post-it notes and photos to the board, drag them around, and edit or remove their own notes. Visitors can look at the board, but cannot post, and guests do not see who wrote what.
+Zettelkork ("Korkwand" in the admin menu, German for cork board) adds a cork pinboard to your WordPress site. Users with the Board editor role (and editors and administrators) pin post-it notes and photos to the board, drag them around, and edit or remove their own notes. Visitors can look at the board, but cannot post, and guests do not see who wrote what.
 
 Typical uses: a community or club notice board, a team wall, a classroom or family pinboard, a "looking for / offering" board for a neighbourhood.
 

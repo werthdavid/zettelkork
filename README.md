@@ -1,4 +1,4 @@
-# Korkwand
+# Korkwand (Zettelkork – Community Pinboard)
 
 **A cork pinboard for your WordPress site.** Board editors pin post-it notes and photos, everyone else just looks.
 

@@ -36,7 +36,7 @@ final class Permissions {
 		if ( ! isset( $roles->role_names[ self::ROLE ] ) ) {
 			return;
 		}
-		$name = __( 'Board editor', 'korkwand' );
+		$name = __( 'Board editor', 'zettelkork' );
 
 		$roles->role_names[ self::ROLE ] = $name;
 		if ( isset( $roles->roles[ self::ROLE ] ) ) {
@@ -53,7 +53,7 @@ final class Permissions {
 	 */
 	public static function install_caps(): void {
 		if ( ! get_role( self::ROLE ) ) {
-			add_role( self::ROLE, __( 'Board editor', 'korkwand' ), array( 'read' => true ) );
+			add_role( self::ROLE, __( 'Board editor', 'zettelkork' ), array( 'read' => true ) );
 		}
 		foreach ( self::POST_ROLES as $name ) {
 			$role = get_role( $name );

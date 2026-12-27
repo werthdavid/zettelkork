@@ -36,7 +36,7 @@ final class Latest {
 			KORKWAND_VERSION,
 			true
 		);
-		wp_set_script_translations( 'korkwand-latest-editor', 'korkwand', KORKWAND_DIR . 'languages' );
+		wp_set_script_translations( 'korkwand-latest-editor', 'zettelkork', KORKWAND_DIR . 'languages' );
 		register_block_type( KORKWAND_DIR . 'blocks/latest' );
 	}
 
@@ -83,7 +83,7 @@ final class Latest {
 					return '<p class="korkwand-error">' . esc_html(
 						sprintf(
 							/* translators: %s: board slug */
-							__( 'Board "%s" not found.', 'korkwand' ),
+							__( 'Board "%s" not found.', 'zettelkork' ),
 							$slug
 						)
 					) . '</p>';
@@ -102,7 +102,7 @@ final class Latest {
 		$entries = self::collect( $boards, $count );
 		if ( ! $entries ) {
 			return '<div class="korkwand-latest"><p class="korkwand-latest__empty">'
-				. esc_html__( 'Nothing on the board yet.', 'korkwand' ) . '</p></div>';
+				. esc_html__( 'Nothing on the board yet.', 'zettelkork' ) . '</p></div>';
 		}
 
 		$logged_in = get_current_user_id() > 0;
@@ -172,7 +172,7 @@ final class Latest {
 		if ( 'image' === get_post_meta( $pin->ID, '_korkwand_type', true ) ) {
 			$text = self::clean( (string) $pin->post_content );
 			if ( '' === $text ) {
-				$text = __( 'Photo', 'korkwand' );
+				$text = __( 'Photo', 'zettelkork' );
 			}
 		} else {
 			$text = self::clean( (string) $pin->post_title );

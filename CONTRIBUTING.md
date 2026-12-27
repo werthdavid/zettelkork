@@ -44,7 +44,7 @@ npm run test:js    # node --test for the pure helpers (tests/js)
 npm run build:zip
 ```
 
-Creates `dist/korkwand.zip` with the top-level folder `korkwand/`, excluding development files listed in `.distignore`
+Creates `dist/zettelkork.zip` with the top-level folder `zettelkork/`, excluding development files listed in `.distignore`
 (requires `rsync` and `zip`).
 
 ## Release
@@ -59,10 +59,10 @@ the `readme.txt` Stable tag and `package.json`. Add the changelog entry `= 0.3.0
 
 ## Internationalisation
 
-All user-facing source strings are English with the text domain `korkwand` (`Domain Path: /languages`).
+All user-facing source strings are English with the text domain `zettelkork` (`Domain Path: /languages`).
 Frontend script modules cannot use `wp_set_script_translations()`, so the PHP side translates all JavaScript UI strings
 and passes them as `window.Korkwand.i18n` (see `Render::js_strings()`). The block editor scripts use the regular
-`wp.i18n` functions. German translations live in `languages/korkwand-de_DE.po` (compiled `.mo` and JSON files are committed).
+`wp.i18n` functions. German translations live in `languages/zettelkork-de_DE.po` (compiled `.mo` and JSON files are committed).
 
 ## Code layout
 

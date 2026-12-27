@@ -1,6 +1,6 @@
 name: Test and release
 
-# On every push to main: run the tests, build dist/korkwand.zip and attach it
+# On every push to main: run the tests, build dist/zettelkork.zip and attach it
 # to the GitHub release for the plugin version in korkwand.php (tag v<version>).
 # A new version creates a new release; further pushes with the same version
 # replace the ZIP of that release.
@@ -65,13 +65,13 @@ jobs:
       - name: Build ZIP
         run: |
           sh scripts/build-zip.sh
-          cp dist/korkwand.zip "dist/korkwand-${{ steps.version.outputs.version }}.zip"
+          cp dist/zettelkork.zip "dist/zettelkork-${{ steps.version.outputs.version }}.zip"
 
       - name: Create or update release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.version.outputs.version }}
-          ZIP: dist/korkwand-${{ steps.version.outputs.version }}.zip
+          ZIP: dist/zettelkork-${{ steps.version.outputs.version }}.zip
         run: |
           set -eu
           if gh release view "$TAG" >/dev/null 2>&1; then

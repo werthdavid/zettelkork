@@ -50,7 +50,7 @@ final class Render {
 			KORKWAND_VERSION,
 			true
 		);
-		wp_set_script_translations( 'korkwand-block-editor', 'korkwand', KORKWAND_DIR . 'languages' );
+		wp_set_script_translations( 'korkwand-block-editor', 'zettelkork', KORKWAND_DIR . 'languages' );
 		register_block_type( KORKWAND_DIR . 'blocks/board' );
 	}
 
@@ -70,7 +70,7 @@ final class Render {
 				return '<p class="korkwand-error">' . esc_html(
 					sprintf(
 						/* translators: %s: board slug */
-						__( 'Board "%s" not found.', 'korkwand' ),
+						__( 'Board "%s" not found.', 'zettelkork' ),
 						$slug
 					)
 				) . '</p>';
@@ -95,7 +95,7 @@ final class Render {
 			$can_post ? '1' : '0'
 		);
 		if ( $can_post ) {
-			$out .= '<div class="korkwand-toolbar"><button type="button" class="korkwand-add">' . esc_html__( '+ Add note', 'korkwand' ) . '</button></div>';
+			$out .= '<div class="korkwand-toolbar"><button type="button" class="korkwand-add">' . esc_html__( '+ Add note', 'zettelkork' ) . '</button></div>';
 		}
 		$out .= '<div class="korkwand-board"><div class="korkwand-canvas" style="height:' . $height . 'px">';
 		foreach ( Pins::visible( $board ) as $pin ) {
@@ -186,36 +186,36 @@ final class Render {
 	 */
 	private static function js_strings(): array {
 		return array(
-			'sessionExpired' => __( 'Session expired – please reload the page.', 'korkwand' ),
-			'networkError'   => __( 'Network error – please check your connection.', 'korkwand' ),
-			'unknownError'   => __( 'Unknown error.', 'korkwand' ),
-			'editNote'       => __( 'Edit note', 'korkwand' ),
-			'newNote'        => __( 'New note', 'korkwand' ),
-			'noteType'       => __( 'Note type', 'korkwand' ),
-			'postit'         => __( 'Post-it', 'korkwand' ),
-			'image'          => __( 'Image', 'korkwand' ),
-			'titleLabel'     => __( 'Title (required, max. 60 characters)', 'korkwand' ),
-			'textLabel'      => __( 'Text (optional, max. 300 characters)', 'korkwand' ),
+			'sessionExpired' => __( 'Session expired – please reload the page.', 'zettelkork' ),
+			'networkError'   => __( 'Network error – please check your connection.', 'zettelkork' ),
+			'unknownError'   => __( 'Unknown error.', 'zettelkork' ),
+			'editNote'       => __( 'Edit note', 'zettelkork' ),
+			'newNote'        => __( 'New note', 'zettelkork' ),
+			'noteType'       => __( 'Note type', 'zettelkork' ),
+			'postit'         => __( 'Post-it', 'zettelkork' ),
+			'image'          => __( 'Image', 'zettelkork' ),
+			'titleLabel'     => __( 'Title (required, max. 60 characters)', 'zettelkork' ),
+			'textLabel'      => __( 'Text (optional, max. 300 characters)', 'zettelkork' ),
 			/* translators: %s: maximum upload size in MB */
-			'imageLabel'     => __( 'Image (JPEG, PNG or WebP, max. %s MB)', 'korkwand' ),
-			'captionLabel'   => __( 'Caption (optional, max. 100 characters)', 'korkwand' ),
-			'save'           => __( 'Save', 'korkwand' ),
-			'pin'            => __( 'Pin', 'korkwand' ),
-			'cancel'         => __( 'Cancel', 'korkwand' ),
-			'chooseImage'    => __( 'Please choose an image.', 'korkwand' ),
-			'imageTypeOnly'  => __( 'Only JPEG, PNG or WebP are allowed.', 'korkwand' ),
+			'imageLabel'     => __( 'Image (JPEG, PNG or WebP, max. %s MB)', 'zettelkork' ),
+			'captionLabel'   => __( 'Caption (optional, max. 100 characters)', 'zettelkork' ),
+			'save'           => __( 'Save', 'zettelkork' ),
+			'pin'            => __( 'Pin', 'zettelkork' ),
+			'cancel'         => __( 'Cancel', 'zettelkork' ),
+			'chooseImage'    => __( 'Please choose an image.', 'zettelkork' ),
+			'imageTypeOnly'  => __( 'Only JPEG, PNG or WebP are allowed.', 'zettelkork' ),
 			/* translators: %s: maximum upload size in MB */
-			'imageTooLarge'  => __( 'The image is too large (maximum %s MB).', 'korkwand' ),
-			'enterTitle'     => __( 'Please enter a title.', 'korkwand' ),
-			'imageView'      => __( 'Image view', 'korkwand' ),
-			'close'          => __( 'Close', 'korkwand' ),
-			'openMenu'       => __( 'Open note menu', 'korkwand' ),
-			'noteGone'       => __( 'This note no longer exists.', 'korkwand' ),
-			'edit'           => __( 'Edit', 'korkwand' ),
-			'delete'         => __( 'Delete', 'korkwand' ),
-			'sticky'         => __( 'Sticky', 'korkwand' ),
-			'removeSticky'   => __( 'Remove sticky', 'korkwand' ),
-			'confirmDelete'  => __( 'Really delete this note?', 'korkwand' ),
+			'imageTooLarge'  => __( 'The image is too large (maximum %s MB).', 'zettelkork' ),
+			'enterTitle'     => __( 'Please enter a title.', 'zettelkork' ),
+			'imageView'      => __( 'Image view', 'zettelkork' ),
+			'close'          => __( 'Close', 'zettelkork' ),
+			'openMenu'       => __( 'Open note menu', 'zettelkork' ),
+			'noteGone'       => __( 'This note no longer exists.', 'zettelkork' ),
+			'edit'           => __( 'Edit', 'zettelkork' ),
+			'delete'         => __( 'Delete', 'zettelkork' ),
+			'sticky'         => __( 'Sticky', 'zettelkork' ),
+			'removeSticky'   => __( 'Remove sticky', 'zettelkork' ),
+			'confirmDelete'  => __( 'Really delete this note?', 'zettelkork' ),
 		);
 	}
 }

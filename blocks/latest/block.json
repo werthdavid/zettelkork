@@ -7,7 +7,7 @@
 	"category": "widgets",
 	"icon": "sticky",
 	"description": "Lists the newest notes of a Korkwand pinboard.",
-	"textdomain": "korkwand",
+	"textdomain": "zettelkork",
 	"license": "GPL-2.0-or-later",
 	"attributes": {
 		"board": { "type": "string", "default": "" },

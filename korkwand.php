@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Korkwand
+ * Plugin Name:       Zettelkork – Community Pinboard
  * Plugin URI:        https://github.com/werthdavid/korkwand
  * Description:       A cork pinboard for WordPress: board editors pin post-it notes and photos, everyone else just looks.
  * Version:           0.2.0
@@ -10,7 +10,7 @@
  * Author URI:        https://github.com/werthdavid
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       korkwand
+ * Text Domain:       zettelkork
  * Domain Path:       /languages
  */
 

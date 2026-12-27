@@ -16,7 +16,7 @@ final class Notify {
 
 		$body = sprintf(
 			/* translators: 1: note title, 2: author display name, 3: edit link */
-			__( "A new note has been created.\n\nTitle: %1\$s\nBy: %2\$s\nEdit: %3\$s\n", 'korkwand' ),
+			__( "A new note has been created.\n\nTitle: %1\$s\nBy: %2\$s\nEdit: %3\$s\n", 'zettelkork' ),
 			$data['title'],
 			$name,
 			$link
@@ -26,7 +26,7 @@ final class Notify {
 		$board_name = ( ! is_wp_error( $term ) && $term && $term[0] instanceof \WP_Term ) ? $term[0]->name : '';
 		$subject    = sprintf(
 			/* translators: %s: board name */
-			__( 'New note on board "%s"', 'korkwand' ),
+			__( 'New note on board "%s"', 'zettelkork' ),
 			wp_specialchars_decode( $board_name, ENT_QUOTES )
 		);
 
