@@ -1,20 +1,20 @@
-/* Korkwand: cork pinboard with post-it notes and images. Logical width 1000px. */
-.korkwand {
-	--korkwand-scale: 1;
-	--korkwand-hand: "Comic Sans MS", "Segoe Print", "Bradley Hand", cursive;
-	--korkwand-cork: #b98a56;
+/* Zettelkork: cork pinboard with post-it notes and images. Logical width 1000px. */
+.zettelkork {
+	--zettelkork-scale: 1;
+	--zettelkork-hand: "Comic Sans MS", "Segoe Print", "Bradley Hand", cursive;
+	--zettelkork-cork: #b98a56;
 	container-type: inline-size;
 	margin: 1.5em 0;
 }
 
-.korkwand-toolbar {
+.zettelkork-toolbar {
 	display: flex;
 	align-items: center;
 	gap: .75em;
 	margin-bottom: .75em;
 }
 
-.korkwand-add {
+.zettelkork-add {
 	font: inherit;
 	padding: .4em 1em;
 	border: 0;
@@ -24,43 +24,43 @@
 	cursor: pointer;
 }
 
-.korkwand-add:hover { background: #2f5a2f; }
+.zettelkork-add:hover { background: #2f5a2f; }
 
-.korkwand-add:focus-visible,
-.korkwand-lightbox:focus-visible,
-.korkwand-pin:focus-visible,
-.korkwand-pin button:focus-visible {
+.zettelkork-add:focus-visible,
+.zettelkork-lightbox:focus-visible,
+.zettelkork-pin:focus-visible,
+.zettelkork-pin button:focus-visible {
 	outline: 3px solid #0b57d0;
 	outline-offset: 2px;
 }
 
-.korkwand-error {
+.zettelkork-error {
 	padding: .5em 1em;
 	border-left: 4px solid #b32d2e;
 	background: #fcf0f1;
 }
 
-/* Without JS horizontally scrollable; JS sets --korkwand-scale and the class .korkwand--scaled (then no scrolling). */
-.korkwand-board {
+/* Without JS horizontally scrollable; JS sets --zettelkork-scale and the class .zettelkork--scaled (then no scrolling). */
+.zettelkork-board {
 	overflow-x: auto;
 	border: 10px solid #6b4423;
 	border-radius: 4px;
 	box-shadow: inset 0 0 20px rgba(0, 0, 0, .45);
-	background-color: var(--korkwand-cork);
+	background-color: var(--zettelkork-cork);
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .14 0 0 0 0 .05 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.korkwand--scaled .korkwand-board { overflow: hidden; }
+.zettelkork--scaled .zettelkork-board { overflow: hidden; }
 
-.korkwand-canvas {
+.zettelkork-canvas {
 	position: relative;
 	width: 1000px;
 	overflow: hidden;
-	transform: scale(var(--korkwand-scale, 1));
+	transform: scale(var(--zettelkork-scale, 1));
 	transform-origin: 0 0;
 }
 
-.korkwand-pin {
+.zettelkork-pin {
 	position: absolute;
 	top: 0;
 	left: 0;
@@ -71,7 +71,7 @@
 	transition: box-shadow .15s ease;
 }
 
-.korkwand-pin::before {
+.zettelkork-pin::before {
 	content: "";
 	position: absolute;
 	top: -10px;
@@ -83,20 +83,20 @@
 	pointer-events: none;
 }
 
-.korkwand-pin:hover { box-shadow: 4px 8px 14px rgba(0, 0, 0, .5); }
+.zettelkork-pin:hover { box-shadow: 4px 8px 14px rgba(0, 0, 0, .5); }
 
-.korkwand-pin--postit {
+.zettelkork-pin--postit {
 	width: 200px;
 	min-height: 200px;
 	padding: 28px 14px 14px;
 	background: #fff59d;
 	color: #2b2b2b;
-	font-family: var(--korkwand-hand);
+	font-family: var(--zettelkork-hand);
 	font-size: 18px;
 	line-height: 1.25;
 }
 
-.korkwand-pin--postit h3 {
+.zettelkork-pin--postit h3 {
 	margin: 0 0 .4em;
 	font: inherit;
 	font-size: 22px;
@@ -106,32 +106,32 @@
 	hyphens: auto;
 }
 
-.korkwand-pin--postit p {
+.zettelkork-pin--postit p {
 	margin: 0;
 	overflow-wrap: break-word;
 	-webkit-hyphens: auto;
 	hyphens: auto;
 }
 
-.korkwand-pin--image {
+.zettelkork-pin--image {
 	width: 260px;
 	padding: 18px 10px 10px;
 	background: #fff;
 	color: #2b2b2b;
-	font-family: var(--korkwand-hand);
+	font-family: var(--zettelkork-hand);
 }
 
-.korkwand-figure {
+.zettelkork-figure {
 	margin: 0;
 }
 
-.korkwand-pin--image img {
+.zettelkork-pin--image img {
 	display: block;
 	width: 100%;
 	height: auto;
 }
 
-.korkwand-pin--image figcaption {
+.zettelkork-pin--image figcaption {
 	margin-top: 6px;
 	text-align: center;
 	font-size: 17px;
@@ -140,7 +140,7 @@
 	hyphens: auto;
 }
 
-.korkwand-author {
+.zettelkork-author {
 	display: block;
 	margin-top: .5em;
 	font-size: 14px;
@@ -148,14 +148,14 @@
 	text-align: right;
 }
 
-.korkwand-pin--sticky { box-shadow: 2px 4px 8px rgba(0, 0, 0, .4), 0 0 0 3px rgba(255, 215, 0, .8); }
-.korkwand-pin--sticky:hover { box-shadow: 4px 8px 14px rgba(0, 0, 0, .5), 0 0 0 3px rgba(255, 215, 0, .8); }
+.zettelkork-pin--sticky { box-shadow: 2px 4px 8px rgba(0, 0, 0, .4), 0 0 0 3px rgba(255, 215, 0, .8); }
+.zettelkork-pin--sticky:hover { box-shadow: 4px 8px 14px rgba(0, 0, 0, .5), 0 0 0 3px rgba(255, 215, 0, .8); }
 
 /* Mobile: list view at container width < 480px. */
 @container (max-width: 479px) {
-	.korkwand-board { overflow-x: visible; }
+	.zettelkork-board { overflow-x: visible; }
 
-	.korkwand-canvas {
+	.zettelkork-canvas {
 		display: flex;
 		flex-direction: column;
 		gap: 22px;
@@ -166,28 +166,28 @@
 		transform: none;
 	}
 
-	.korkwand-pin {
+	.zettelkork-pin {
 		position: relative;
 		width: 100%;
 		transform: none;
 	}
 
-	.korkwand-pin--postit,
-	.korkwand-pin--image { width: 100%; }
+	.zettelkork-pin--postit,
+	.zettelkork-pin--image { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.korkwand *,
-	.korkwand *::before,
-	.korkwand *::after {
+	.zettelkork *,
+	.zettelkork *::before,
+	.zettelkork *::after {
 		transition: none !important;
 		animation: none !important;
 	}
 }
 
 /* ---- Interaction (JS) ---- */
-.korkwand-pin[data-can-edit="1"] { cursor: grab; }
-.korkwand-pin--dragging {
+.zettelkork-pin[data-can-edit="1"] { cursor: grab; }
+.zettelkork-pin--dragging {
 	z-index: 20;
 	cursor: grabbing;
 	user-select: none;
@@ -195,9 +195,9 @@
 	-webkit-touch-callout: none;
 	box-shadow: 6px 12px 22px rgba(0, 0, 0, .55);
 }
-.korkwand-pin[data-can-edit="1"] img { -webkit-touch-callout: none; }
+.zettelkork-pin[data-can-edit="1"] img { -webkit-touch-callout: none; }
 
-.korkwand-menu-btn {
+.zettelkork-menu-btn {
 	position: absolute;
 	top: 2px;
 	right: 2px;
@@ -212,9 +212,9 @@
 	line-height: 1;
 	cursor: pointer;
 }
-.korkwand-menu-btn:hover { background: #fff; }
+.zettelkork-menu-btn:hover { background: #fff; }
 
-.korkwand-menu {
+.zettelkork-menu {
 	position: absolute;
 	z-index: 100000;
 	display: flex;
@@ -227,7 +227,7 @@
 	color: #222;
 	box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
 }
-.korkwand-menu button {
+.zettelkork-menu button {
 	padding: .5em .8em;
 	border: 0;
 	background: none;
@@ -236,10 +236,10 @@
 	text-align: left;
 	cursor: pointer;
 }
-.korkwand-menu button:hover,
-.korkwand-menu button:focus-visible { background: #e8f0fe; outline: 2px solid #0b57d0; outline-offset: -2px; }
+.zettelkork-menu button:hover,
+.zettelkork-menu button:focus-visible { background: #e8f0fe; outline: 2px solid #0b57d0; outline-offset: -2px; }
 
-.korkwand-notice {
+.zettelkork-notice {
 	margin: 0 0 .75em;
 	padding: .5em 1em;
 	border-left: 4px solid #b32d2e;
@@ -247,47 +247,47 @@
 	color: #1d2327;
 }
 
-.korkwand-dialog {
+.zettelkork-dialog {
 	width: min(92vw, 28em);
 	padding: 1.25em;
 	border: 0;
 	border-radius: 8px;
 	box-shadow: 0 10px 40px rgba(0, 0, 0, .4);
 }
-.korkwand-dialog h2 { margin: 0 0 .75em; font-size: 1.25em; }
-.korkwand-dialog fieldset { margin: 0 0 .75em; padding: 0; border: 0; }
-.korkwand-dialog fieldset label { margin-right: 1em; }
-.korkwand-field { margin-bottom: .75em; }
-.korkwand-field[hidden], .korkwand-dialog [hidden] { display: none; }
-.korkwand-field label { display: block; margin-bottom: .2em; font-weight: 600; }
-.korkwand-field input[type="text"],
-.korkwand-field textarea { box-sizing: border-box; width: 100%; font: inherit; padding: .4em; }
-.korkwand-dialog-error { margin: 0 0 .75em; padding: .5em; border-left: 4px solid #b32d2e; background: #fcf0f1; }
-.korkwand-dialog-actions { display: flex; justify-content: flex-end; gap: .5em; }
-.korkwand-btn { font: inherit; padding: .4em 1em; border: 1px solid #888; border-radius: 4px; background: #f4f4f4; color: #222; cursor: pointer; }
-.korkwand-btn--primary { border-color: #3b6e3b; background: #3b6e3b; color: #fff; }
-.korkwand-btn:disabled { opacity: .6; cursor: progress; }
-.korkwand-dialog button:focus-visible,
-.korkwand-dialog input:focus-visible,
-.korkwand-dialog textarea:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+.zettelkork-dialog h2 { margin: 0 0 .75em; font-size: 1.25em; }
+.zettelkork-dialog fieldset { margin: 0 0 .75em; padding: 0; border: 0; }
+.zettelkork-dialog fieldset label { margin-right: 1em; }
+.zettelkork-field { margin-bottom: .75em; }
+.zettelkork-field[hidden], .zettelkork-dialog [hidden] { display: none; }
+.zettelkork-field label { display: block; margin-bottom: .2em; font-weight: 600; }
+.zettelkork-field input[type="text"],
+.zettelkork-field textarea { box-sizing: border-box; width: 100%; font: inherit; padding: .4em; }
+.zettelkork-dialog-error { margin: 0 0 .75em; padding: .5em; border-left: 4px solid #b32d2e; background: #fcf0f1; }
+.zettelkork-dialog-actions { display: flex; justify-content: flex-end; gap: .5em; }
+.zettelkork-btn { font: inherit; padding: .4em 1em; border: 1px solid #888; border-radius: 4px; background: #f4f4f4; color: #222; cursor: pointer; }
+.zettelkork-btn--primary { border-color: #3b6e3b; background: #3b6e3b; color: #fff; }
+.zettelkork-btn:disabled { opacity: .6; cursor: progress; }
+.zettelkork-dialog button:focus-visible,
+.zettelkork-dialog input:focus-visible,
+.zettelkork-dialog textarea:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
 
 /* Touch: long-press drag; suppress iOS link preview/text selection on editable notes. */
-.korkwand-pin[data-can-edit="1"] {
+.zettelkork-pin[data-can-edit="1"] {
 	user-select: none;
 	-webkit-user-select: none;
 }
-.korkwand-pin[data-can-edit="1"] a.korkwand-lightbox { -webkit-touch-callout: none; }
+.zettelkork-pin[data-can-edit="1"] a.zettelkork-lightbox { -webkit-touch-callout: none; }
 
-/* Deep link target (#korkwand-note-N): short highlight, then back to normal.
+/* Deep link target (#zettelkork-note-N): short highlight, then back to normal.
    No 100% keyframe: the animation ends on the pin's own box-shadow (normal, sticky, hover). */
-.korkwand-pin--highlight {
-	animation: korkwand-highlight 2.5s ease-out;
+.zettelkork-pin--highlight {
+	animation: zettelkork-highlight 2.5s ease-out;
 }
-@keyframes korkwand-highlight {
+@keyframes zettelkork-highlight {
 	0%, 60% { box-shadow: 0 0 0 4px #ffb300, 0 0 22px 8px rgba(255, 179, 0, .75); }
 }
 @media (prefers-reduced-motion: reduce) {
-	.korkwand-pin.korkwand-pin--highlight {
+	.zettelkork-pin.zettelkork-pin--highlight {
 		animation: none;
 		outline: 3px solid #ffb300;
 		outline-offset: 2px;

@@ -2,9 +2,9 @@
 /**
  * Tests for the REST API (authorization boundary of the plugin).
  */
-use Korkwand\Pins;
+use Zettelkork\Pins;
 
-class Korkwand_Test_Rest extends WP_UnitTestCase {
+class Zettelkork_Test_Rest extends WP_UnitTestCase {
 
 	private \WP_Term $board;
 	private int $sub;
@@ -13,16 +13,16 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		\Korkwand\Permissions::install_caps();
+		\Zettelkork\Permissions::install_caps();
 
 		global $wp_rest_server;
 		$wp_rest_server = new Spy_REST_Server();
 		do_action( 'rest_api_init', $wp_rest_server );
 
-		$id           = self::factory()->term->create( array( 'taxonomy' => 'korkwand_board', 'name' => 'Test', 'slug' => 'test' ) );
-		$this->board  = get_term( $id, 'korkwand_board' );
-		$this->sub    = self::factory()->user->create( array( 'role' => 'korkwand_editor', 'display_name' => 'Anna Beispiel' ) );
-		$this->other  = self::factory()->user->create( array( 'role' => 'korkwand_editor' ) );
+		$id           = self::factory()->term->create( array( 'taxonomy' => 'zettelkork_board', 'name' => 'Test', 'slug' => 'test' ) );
+		$this->board  = get_term( $id, 'zettelkork_board' );
+		$this->sub    = self::factory()->user->create( array( 'role' => 'zettelkork_editor', 'display_name' => 'Anna Beispiel' ) );
+		$this->other  = self::factory()->user->create( array( 'role' => 'zettelkork_editor' ) );
 		$this->editor = self::factory()->user->create( array( 'role' => 'editor' ) );
 		wp_set_current_user( 0 );
 		// wp-env host "localhost" yields an invalid default sender address (wordpress@localhost).
@@ -33,13 +33,13 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 	public function tear_down() {
 		global $wp_rest_server;
 		$wp_rest_server = null;
-		remove_all_filters( 'korkwand_is_uploaded_file' );
+		remove_all_filters( 'zettelkork_is_uploaded_file' );
 		reset_phpmailer_instance();
 		parent::tear_down();
 	}
 
 	private function req( string $method, string $route, array $params = array(), array $files = array() ): \WP_REST_Response {
-		$r = new \WP_REST_Request( $method, '/korkwand/v1' . $route );
+		$r = new \WP_REST_Request( $method, '/zettelkork/v1' . $route );
 		foreach ( $params as $k => $v ) {
 			$r->set_param( $k, $v );
 		}
@@ -88,7 +88,7 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 	public function test_get_unknown_board_404() {
 		$res = $this->req( 'GET', '/boards/gibtsnicht/pins' );
 		$this->assertSame( 404, $res->get_status() );
-		$this->assertSame( 'korkwand_not_found', $res->get_data()['code'] );
+		$this->assertSame( 'zettelkork_not_found', $res->get_data()['code'] );
 	}
 
 	public function test_guest_cannot_create_401() {
@@ -98,9 +98,9 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 	}
 
 	public function test_user_without_cap_cannot_create_403() {
-		$u = self::factory()->user->create( array( 'role' => 'korkwand_editor' ) );
-		get_userdata( $u )->remove_cap( 'korkwand_post' );
-		get_userdata( $u )->add_cap( 'korkwand_post', false );
+		$u = self::factory()->user->create( array( 'role' => 'zettelkork_editor' ) );
+		get_userdata( $u )->remove_cap( 'zettelkork_post' );
+		get_userdata( $u )->add_cap( 'zettelkork_post', false );
 		$res = $this->create_as( $u );
 		$this->assertSame( 403, $res->get_status() );
 		$this->assertCount( 0, Pins::visible( $this->board ) );
@@ -126,11 +126,11 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 	}
 
 	public function test_board_editor_role_has_exactly_read_and_post() {
-		$role = get_role( 'korkwand_editor' );
+		$role = get_role( 'zettelkork_editor' );
 		$this->assertNotNull( $role );
 		$caps = array_keys( array_filter( $role->capabilities ) );
 		sort( $caps );
-		$this->assertSame( array( 'korkwand_post', 'read' ), $caps );
+		$this->assertSame( array( 'read', 'zettelkork_post' ), $caps );
 		$this->assertFalse( $role->has_cap( 'upload_files' ) );
 	}
 
@@ -146,7 +146,7 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 		$pin = $this->pin_of( $this->sub );
 		wp_set_current_user( $this->sub );
 		$this->assertSame( 200, $this->req( 'PATCH', '/pins/' . $pin->ID, array( 'x' => 5, 'sticky' => true ) )->get_status() );
-		$this->assertSame( 0, (int) get_post_meta( $pin->ID, '_korkwand_sticky', true ) );
+		$this->assertSame( 0, (int) get_post_meta( $pin->ID, '_zettelkork_sticky', true ) );
 		$this->assertSame( 200, $this->req( 'DELETE', '/pins/' . $pin->ID )->get_status() );
 	}
 
@@ -154,7 +154,7 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 		$pin = $this->pin_of( $this->sub );
 		wp_set_current_user( $this->editor );
 		$this->assertSame( 200, $this->req( 'PATCH', '/pins/' . $pin->ID, array( 'x' => 7, 'sticky' => true ) )->get_status() );
-		$this->assertSame( 1, (int) get_post_meta( $pin->ID, '_korkwand_sticky', true ) );
+		$this->assertSame( 1, (int) get_post_meta( $pin->ID, '_zettelkork_sticky', true ) );
 		$this->assertSame( 200, $this->req( 'DELETE', '/pins/' . $pin->ID )->get_status() );
 	}
 
@@ -172,12 +172,12 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 		wp_set_current_user( $this->sub );
 		$res = $this->req( 'POST', '/boards/gibtsnicht/pins', array( 'type' => 'postit', 'title' => 'x' ) );
 		$this->assertSame( 404, $res->get_status() );
-		$this->assertSame( 'korkwand_not_found', $res->get_data()['code'] );
+		$this->assertSame( 'zettelkork_not_found', $res->get_data()['code'] );
 	}
 
 	public function test_slug_with_underscore_is_routable() {
-		$id = self::factory()->term->create( array( 'taxonomy' => 'korkwand_board', 'name' => 'Mein Board', 'slug' => 'mein_board' ) );
-		$this->assertSame( 'mein_board', get_term( $id, 'korkwand_board' )->slug );
+		$id = self::factory()->term->create( array( 'taxonomy' => 'zettelkork_board', 'name' => 'Mein Board', 'slug' => 'mein_board' ) );
+		$this->assertSame( 'mein_board', get_term( $id, 'zettelkork_board' )->slug );
 		$res = $this->req( 'GET', '/boards/mein_board/pins' );
 		$this->assertSame( 200, $res->get_status() );
 		$this->assertSame( 'mein_board', $res->get_data()['board']['slug'] );
@@ -188,12 +188,12 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 	public function test_dropped_multipart_body_answers_too_large_400() {
 		wp_set_current_user( $this->sub );
 		$_SERVER['CONTENT_LENGTH'] = '99999999';
-		$r = new \WP_REST_Request( 'POST', '/korkwand/v1/boards/test/pins' );
+		$r = new \WP_REST_Request( 'POST', '/zettelkork/v1/boards/test/pins' );
 		$r->set_header( 'content_type', 'multipart/form-data; boundary=x' );
 		$res = rest_do_request( $r );
 		unset( $_SERVER['CONTENT_LENGTH'] );
 		$this->assertSame( 400, $res->get_status() );
-		$this->assertSame( 'korkwand_upload', $res->get_data()['code'] );
+		$this->assertSame( 'zettelkork_upload', $res->get_data()['code'] );
 		$this->assertStringStartsWith( 'The image is too large (maximum ', $res->get_data()['message'] );
 	}
 
@@ -201,8 +201,8 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 		wp_set_current_user( $this->sub );
 		$res = $this->req( 'POST', '/boards/test/pins', array( 'title' => 'x' ) );
 		$this->assertSame( 400, $res->get_status() );
-		$this->assertSame( 'korkwand_invalid', $res->get_data()['code'] );
-		$this->assertTrue( \Korkwand\RateLimit::hit( $this->sub ) );
+		$this->assertSame( 'zettelkork_invalid', $res->get_data()['code'] );
+		$this->assertTrue( \Zettelkork\RateLimit::hit( $this->sub ) );
 	}
 
 	public function test_guest_without_type_gets_401_not_400() {
@@ -215,7 +215,7 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 		$file = array( 'image' => array( 'name' => 'x.jpg', 'type' => '', 'tmp_name' => '', 'error' => UPLOAD_ERR_INI_SIZE, 'size' => 0 ) );
 		$res  = $this->req( 'POST', '/boards/test/pins', array( 'type' => 'image' ), $file );
 		$this->assertSame( 400, $res->get_status() );
-		$this->assertSame( 'korkwand_upload', $res->get_data()['code'] );
+		$this->assertSame( 'zettelkork_upload', $res->get_data()['code'] );
 		$this->assertStringStartsWith( 'The image is too large', $res->get_data()['message'] );
 	}
 
@@ -241,7 +241,7 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 	}
 
 	public function test_board_editor_creates_image_pin_201() {
-		add_filter( 'korkwand_is_uploaded_file', '__return_true' );
+		add_filter( 'zettelkork_is_uploaded_file', '__return_true' );
 		wp_set_current_user( $this->sub );
 		$res = $this->req( 'POST', '/boards/test/pins', array( 'type' => 'image', 'text' => 'Bild' ), $this->image_file() );
 		$this->assertSame( 201, $res->get_status() );
@@ -252,7 +252,7 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 	}
 
 	public function test_failed_create_deletes_uploaded_attachment() {
-		add_filter( 'korkwand_is_uploaded_file', '__return_true' );
+		add_filter( 'zettelkork_is_uploaded_file', '__return_true' );
 		$before = $this->attachment_count();
 		wp_set_current_user( $this->sub );
 		$res = $this->req( 'POST', '/boards/test/pins', array( 'type' => 'image', 'text' => str_repeat( 'a', 101 ) ), $this->image_file() );
@@ -265,8 +265,8 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 		wp_set_current_user( $this->other );
 		$res = $this->req( 'PATCH', '/pins/' . $pin->ID, array( 'x' => 500, 'y' => 300 ) );
 		$this->assertSame( 403, $res->get_status() );
-		$this->assertSame( 100, (int) get_post_meta( $pin->ID, '_korkwand_x', true ) );
-		$this->assertSame( 100, (int) get_post_meta( $pin->ID, '_korkwand_y', true ) );
+		$this->assertSame( 100, (int) get_post_meta( $pin->ID, '_zettelkork_x', true ) );
+		$this->assertSame( 100, (int) get_post_meta( $pin->ID, '_zettelkork_y', true ) );
 	}
 
 	public function test_guest_cannot_patch_401() {
@@ -289,10 +289,10 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 		$pin = $this->pin_of( $this->sub );
 		wp_set_current_user( $this->sub );
 		$this->req( 'PATCH', '/pins/' . $pin->ID, array( 'sticky' => true ) );
-		$this->assertSame( 0, (int) get_post_meta( $pin->ID, '_korkwand_sticky', true ) );
+		$this->assertSame( 0, (int) get_post_meta( $pin->ID, '_zettelkork_sticky', true ) );
 		wp_set_current_user( $this->editor );
 		$this->req( 'PATCH', '/pins/' . $pin->ID, array( 'sticky' => true ) );
-		$this->assertSame( 1, (int) get_post_meta( $pin->ID, '_korkwand_sticky', true ) );
+		$this->assertSame( 1, (int) get_post_meta( $pin->ID, '_zettelkork_sticky', true ) );
 	}
 
 	public function test_board_editor_cannot_delete_foreign_pin_403() {
@@ -331,11 +331,11 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 		wp_trash_post( $gone->ID );
 		$res = $this->req( 'PATCH', '/pins/' . $gone->ID, array( 'x' => 1 ) );
 		$this->assertSame( 404, $res->get_status() );
-		$this->assertSame( 'korkwand_not_found', $res->get_data()['code'] );
+		$this->assertSame( 'zettelkork_not_found', $res->get_data()['code'] );
 		$this->assertSame( 404, $this->req( 'DELETE', '/pins/' . $gone->ID )->get_status() );
 
 		$orphan = $this->pin_of( $this->sub );
-		wp_delete_term( $this->board->term_id, 'korkwand_board' );
+		wp_delete_term( $this->board->term_id, 'zettelkork_board' );
 		$this->assertSame( 404, $this->req( 'PATCH', '/pins/' . $orphan->ID, array( 'x' => 1 ) )->get_status() );
 		$this->assertSame( 404, $this->req( 'DELETE', '/pins/' . $orphan->ID )->get_status() );
 		$this->assertSame( 404, $this->req( 'PATCH', '/pins/999999', array( 'x' => 1 ) )->get_status() );
@@ -347,14 +347,14 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 		}
 		$res = $this->create_as( $this->sub );
 		$this->assertSame( 429, $res->get_status() );
-		$this->assertSame( 'korkwand_rate_limited', $res->get_data()['code'] );
+		$this->assertSame( 'zettelkork_rate_limited', $res->get_data()['code'] );
 		$this->assertSame( 'Too many new notes – please try again later.', $res->get_data()['message'] );
 		// Other user is not affected.
 		$this->assertSame( 201, $this->create_as( $this->other )->get_status() );
 	}
 
 	public function test_rate_limit_precedes_upload() {
-		add_filter( 'korkwand_is_uploaded_file', '__return_true' );
+		add_filter( 'zettelkork_is_uploaded_file', '__return_true' );
 		for ( $i = 0; $i < 10; $i++ ) {
 			$this->create_as( $this->sub );
 		}
@@ -366,16 +366,16 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 
 	public function test_ratelimit_hit_unit() {
 		for ( $i = 0; $i < 10; $i++ ) {
-			$this->assertTrue( \Korkwand\RateLimit::hit( 42 ) );
+			$this->assertTrue( \Zettelkork\RateLimit::hit( 42 ) );
 		}
-		$this->assertFalse( \Korkwand\RateLimit::hit( 42 ) );
+		$this->assertFalse( \Zettelkork\RateLimit::hit( 42 ) );
 		// Old timestamps expire.
-		set_transient( 'korkwand_rl_43', array_fill( 0, 10, time() - 3700 ), 3600 );
-		$this->assertTrue( \Korkwand\RateLimit::hit( 43 ) );
+		set_transient( 'zettelkork_rl_43', array_fill( 0, 10, time() - 3700 ), 3600 );
+		$this->assertTrue( \Zettelkork\RateLimit::hit( 43 ) );
 	}
 
 	public function test_notify_sends_mail_when_enabled() {
-		update_term_meta( $this->board->term_id, 'korkwand_notify', 1 );
+		update_term_meta( $this->board->term_id, 'zettelkork_notify', 1 );
 		$this->assertSame( 201, $this->create_as( $this->sub, array( 'title' => 'Neu hier' ) )->get_status() );
 		$mails = tests_retrieve_phpmailer_instance()->get_sent();
 		$this->assertNotFalse( $mails );
@@ -387,7 +387,7 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 	}
 
 	public function test_no_mail_when_notify_disabled() {
-		update_term_meta( $this->board->term_id, 'korkwand_notify', 0 );
+		update_term_meta( $this->board->term_id, 'zettelkork_notify', 0 );
 		$this->assertSame( 201, $this->create_as( $this->sub )->get_status() );
 		$this->assertFalse( tests_retrieve_phpmailer_instance()->get_sent() );
 	}
@@ -398,7 +398,7 @@ class Korkwand_Test_Rest extends WP_UnitTestCase {
 		add_filter( 'pre_trash_post', '__return_false' );
 		$res = $this->req( 'DELETE', '/pins/' . $pin->ID );
 		$this->assertSame( 500, $res->get_status() );
-		$this->assertSame( 'korkwand_error', $res->get_data()['code'] );
+		$this->assertSame( 'zettelkork_error', $res->get_data()['code'] );
 		$this->assertSame( 'publish', get_post_status( $pin->ID ) );
 	}
 }

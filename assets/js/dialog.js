@@ -1,5 +1,5 @@
 // Create/edit dialog (<dialog>, showModal). Builds the DOM with createElement/textContent only.
-import { t, maxLabel } from 'korkwand-i18n';
+import { t, maxLabel } from 'zettelkork-i18n';
 
 const DEFAULT_MAX_BYTES = 8388608;
 const LIMITS = { title: 60, postit: 300, caption: 100 };
@@ -17,14 +17,14 @@ function el(tag, props = {}, ...children) {
 
 // Effective upload limit in bytes (from the server: min(8 MB, host limit)).
 function maxBytes() {
-	const n = Number(window.Korkwand && window.Korkwand.maxBytes);
+	const n = Number(window.Zettelkork && window.Zettelkork.maxBytes);
 	return n > 0 ? Math.min(n, DEFAULT_MAX_BYTES) : DEFAULT_MAX_BYTES;
 }
 
 function field(labelText, control) {
-	const id = 'korkwand-f-' + Math.random().toString(36).slice(2, 8);
+	const id = 'zettelkork-f-' + Math.random().toString(36).slice(2, 8);
 	control.id = id;
-	return el('div', { className: 'korkwand-field' }, el('label', { htmlFor: id, text: labelText }), control);
+	return el('div', { className: 'zettelkork-field' }, el('label', { htmlFor: id, text: labelText }), control);
 }
 
 /**
@@ -33,22 +33,22 @@ function field(labelText, control) {
  */
 export function openPinDialog({ pin = null, trigger = null, onSubmit }) {
 	const editing = !!pin;
-	const dlg = el('dialog', { className: 'korkwand-dialog' });
-	dlg.setAttribute('aria-labelledby', 'korkwand-dlg-title');
+	const dlg = el('dialog', { className: 'zettelkork-dialog' });
+	dlg.setAttribute('aria-labelledby', 'zettelkork-dlg-title');
 
 	const form = el('form', { method: 'dialog', noValidate: false });
-	const title = el('h2', { id: 'korkwand-dlg-title', text: editing ? t('editNote') : t('newNote') });
-	const error = el('p', { className: 'korkwand-dialog-error', role: 'alert' });
+	const title = el('h2', { id: 'zettelkork-dlg-title', text: editing ? t('editNote') : t('newNote') });
+	const error = el('p', { className: 'zettelkork-dialog-error', role: 'alert' });
 	error.hidden = true;
 
 	let type = editing ? pin.type : 'postit';
 
 	// Type selection (only when creating)
-	const typeBox = el('fieldset', { className: 'korkwand-type' }, el('legend', { text: t('noteType') }));
+	const typeBox = el('fieldset', { className: 'zettelkork-type' }, el('legend', { text: t('noteType') }));
 	for (const [val, label] of [['postit', t('postit')], ['image', t('image')]]) {
-		const rid = 'korkwand-type-' + val;
-		const r = el('input', { type: 'radio', id: rid, name: 'korkwand-type', value: val, checked: val === type });
-		typeBox.append(el('label', { htmlFor: rid, className: 'korkwand-type-label' }, r, el('span', { text: ' ' + label })));
+		const rid = 'zettelkork-type-' + val;
+		const r = el('input', { type: 'radio', id: rid, name: 'zettelkork-type', value: val, checked: val === type });
+		typeBox.append(el('label', { htmlFor: rid, className: 'zettelkork-type-label' }, r, el('span', { text: ' ' + label })));
 		r.addEventListener('change', () => { type = val; sync(); });
 	}
 	typeBox.hidden = editing;
@@ -73,10 +73,10 @@ export function openPinDialog({ pin = null, trigger = null, onSubmit }) {
 	}
 	sync();
 
-	const submit = el('button', { type: 'submit', className: 'korkwand-btn korkwand-btn--primary', text: editing ? t('save') : t('pin') });
-	const cancel = el('button', { type: 'button', className: 'korkwand-btn', text: t('cancel') });
+	const submit = el('button', { type: 'submit', className: 'zettelkork-btn zettelkork-btn--primary', text: editing ? t('save') : t('pin') });
+	const cancel = el('button', { type: 'button', className: 'zettelkork-btn', text: t('cancel') });
 	cancel.addEventListener('click', () => dlg.close());
-	form.append(title, typeBox, titleRow, textRow, fileRow, capRow, error, el('div', { className: 'korkwand-dialog-actions' }, cancel, submit));
+	form.append(title, typeBox, titleRow, textRow, fileRow, capRow, error, el('div', { className: 'zettelkork-dialog-actions' }, cancel, submit));
 	dlg.append(form);
 
 	function showError(msg) {

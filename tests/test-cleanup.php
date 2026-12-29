@@ -2,20 +2,20 @@
 /**
  * Tests for cleanup, user deletion and uninstall.
  */
-use Korkwand\Cleanup;
-use Korkwand\Pins;
-use Korkwand\Plugin;
+use Zettelkork\Cleanup;
+use Zettelkork\Pins;
+use Zettelkork\Plugin;
 
-class Korkwand_Test_Cleanup extends WP_UnitTestCase {
+class Zettelkork_Test_Cleanup extends WP_UnitTestCase {
 
 	private \WP_Term $board;
 	private int $user;
 
 	public function set_up() {
 		parent::set_up();
-		\Korkwand\Permissions::install_caps();
-		$id          = self::factory()->term->create( array( 'taxonomy' => 'korkwand_board', 'name' => 'Test' ) );
-		$this->board = get_term( $id, 'korkwand_board' );
+		\Zettelkork\Permissions::install_caps();
+		$id          = self::factory()->term->create( array( 'taxonomy' => 'zettelkork_board', 'name' => 'Test' ) );
+		$this->board = get_term( $id, 'zettelkork_board' );
 		$this->user  = self::factory()->user->create( array( 'role' => 'subscriber' ) );
 	}
 
@@ -23,7 +23,7 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 		$ts = time() - $days_ago * DAY_IN_SECONDS;
 		$id = self::factory()->post->create(
 			array(
-				'post_type'     => 'korkwand_pin',
+				'post_type'     => 'zettelkork_pin',
 				'post_status'   => 'publish',
 				'post_title'    => "Alt $days_ago",
 				'post_author'   => $user ?? $this->user,
@@ -31,18 +31,18 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 				'post_date_gmt' => gmdate( 'Y-m-d H:i:s', $ts ),
 			)
 		);
-		wp_set_object_terms( $id, array( $this->board->term_id ), 'korkwand_board' );
-		update_post_meta( $id, '_korkwand_type', 'postit' );
-		update_post_meta( $id, '_korkwand_sticky', $sticky ? 1 : 0 );
+		wp_set_object_terms( $id, array( $this->board->term_id ), 'zettelkork_board' );
+		update_post_meta( $id, '_zettelkork_type', 'postit' );
+		update_post_meta( $id, '_zettelkork_sticky', $sticky ? 1 : 0 );
 		return get_post( $id );
 	}
 
-	/** $plugin_upload = attachment comes from the plugin upload (meta _korkwand_upload), otherwise a media library image. */
+	/** $plugin_upload = attachment comes from the plugin upload (meta _zettelkork_upload), otherwise a media library image. */
 	private function image_pin( ?int $user = null, bool $plugin_upload = true ): array {
 		$user = $user ?? $this->user;
 		$att  = self::factory()->attachment->create_object(
 			array(
-				'file'           => 'korkwand-test.jpg',
+				'file'           => 'zettelkork-test.jpg',
 				'post_mime_type' => 'image/jpeg',
 				'post_type'      => 'attachment',
 				'post_author'    => $user,
@@ -50,22 +50,22 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 		);
 		$id   = self::factory()->post->create(
 			array(
-				'post_type'   => 'korkwand_pin',
+				'post_type'   => 'zettelkork_pin',
 				'post_status' => 'publish',
 				'post_author' => $user,
 			)
 		);
-		wp_set_object_terms( $id, array( $this->board->term_id ), 'korkwand_board' );
-		update_post_meta( $id, '_korkwand_type', 'image' );
+		wp_set_object_terms( $id, array( $this->board->term_id ), 'zettelkork_board' );
+		update_post_meta( $id, '_zettelkork_type', 'image' );
 		if ( $plugin_upload ) {
-			update_post_meta( $att, '_korkwand_upload', 1 );
+			update_post_meta( $att, '_zettelkork_upload', 1 );
 		}
 		set_post_thumbnail( $id, $att );
 		return array( $id, $att );
 	}
 
 	public function test_trash_expired_moves_old_nonsticky_only() {
-		update_term_meta( $this->board->term_id, 'korkwand_lifetime_days', 10 );
+		update_term_meta( $this->board->term_id, 'zettelkork_lifetime_days', 10 );
 		$old    = $this->pin_aged( 30 );
 		$sticky = $this->pin_aged( 30, true );
 		$fresh  = $this->pin_aged( 2 );
@@ -77,7 +77,7 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 	}
 
 	public function test_trash_expired_treats_stored_zero_as_one_day() {
-		update_term_meta( $this->board->term_id, 'korkwand_lifetime_days', 0 );
+		update_term_meta( $this->board->term_id, 'zettelkork_lifetime_days', 0 );
 		$old = $this->pin_aged( 500 );
 		$this->assertSame( 1, Cleanup::trash_expired() );
 		$this->assertSame( 'trash', get_post_status( $old->ID ) );
@@ -88,11 +88,11 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 		$plain             = $this->pin_aged( 1 );
 		$trashed           = $this->pin_aged( 1 );
 		wp_trash_post( $trashed->ID );
-		$other_id = self::factory()->term->create( array( 'taxonomy' => 'korkwand_board', 'name' => 'Other' ) );
+		$other_id = self::factory()->term->create( array( 'taxonomy' => 'zettelkork_board', 'name' => 'Other' ) );
 		$mine     = $this->pin_aged( 1 );
-		wp_set_object_terms( $mine->ID, array( $other_id ), 'korkwand_board' );
+		wp_set_object_terms( $mine->ID, array( $other_id ), 'zettelkork_board' );
 
-		wp_delete_term( $this->board->term_id, 'korkwand_board' );
+		wp_delete_term( $this->board->term_id, 'zettelkork_board' );
 
 		$this->assertNull( get_post( $img ) );
 		$this->assertNull( get_post( $att ), 'plugin upload image must go with the note' );
@@ -105,19 +105,19 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 		for ( $i = 0; $i < 120; $i++ ) {
 			$this->pin_aged( 1 );
 		}
-		wp_delete_term( $this->board->term_id, 'korkwand_board' );
-		$this->assertCount( 0, get_posts( array( 'post_type' => 'korkwand_pin', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) );
+		wp_delete_term( $this->board->term_id, 'zettelkork_board' );
+		$this->assertCount( 0, get_posts( array( 'post_type' => 'zettelkork_pin', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) );
 	}
 
 	public function test_daily_job_deletes_orphan_notes_without_board() {
 		$orphan = $this->pin_aged( 1 );
-		wp_set_object_terms( $orphan->ID, array(), 'korkwand_board' );
+		wp_set_object_terms( $orphan->ID, array(), 'zettelkork_board' );
 		$orphan_trashed = $this->pin_aged( 1 );
-		wp_set_object_terms( $orphan_trashed->ID, array(), 'korkwand_board' );
+		wp_set_object_terms( $orphan_trashed->ID, array(), 'zettelkork_board' );
 		wp_trash_post( $orphan_trashed->ID );
 		$kept = $this->pin_aged( 1 );
 
-		do_action( 'korkwand_daily_cleanup' );
+		do_action( 'zettelkork_daily_cleanup' );
 
 		$this->assertNull( get_post( $orphan->ID ) );
 		$this->assertNull( get_post( $orphan_trashed->ID ) );
@@ -125,14 +125,14 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 	}
 
 	public function test_daily_job_still_trashes_expired() {
-		update_term_meta( $this->board->term_id, 'korkwand_lifetime_days', 10 );
+		update_term_meta( $this->board->term_id, 'zettelkork_lifetime_days', 10 );
 		$old = $this->pin_aged( 30 );
-		do_action( 'korkwand_daily_cleanup' );
+		do_action( 'zettelkork_daily_cleanup' );
 		$this->assertSame( 'trash', get_post_status( $old->ID ) );
 	}
 
 	public function test_trash_expired_handles_more_than_one_batch() {
-		update_term_meta( $this->board->term_id, 'korkwand_lifetime_days', 10 );
+		update_term_meta( $this->board->term_id, 'zettelkork_lifetime_days', 10 );
 		for ( $i = 0; $i < 120; $i++ ) {
 			$this->pin_aged( 30 );
 		}
@@ -150,12 +150,12 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 		list( $pin, $att ) = $this->image_pin( null, false );
 		wp_delete_post( $pin, true );
 		$this->assertNull( get_post( $pin ) );
-		$this->assertNotNull( get_post( $att ), 'Mediathek-Bild ohne _korkwand_upload darf nicht geloescht werden' );
+		$this->assertNotNull( get_post( $att ), 'Mediathek-Bild ohne _zettelkork_upload darf nicht geloescht werden' );
 	}
 
 	public function test_force_delete_pin_keeps_image_shared_with_trashed_pin() {
 		list( $pin, $att ) = $this->image_pin();
-		$other             = self::factory()->post->create( array( 'post_type' => 'korkwand_pin', 'post_author' => $this->user ) );
+		$other             = self::factory()->post->create( array( 'post_type' => 'zettelkork_pin', 'post_author' => $this->user ) );
 		set_post_thumbnail( $other, $att );
 		wp_trash_post( $other );
 		wp_delete_post( $pin, true );
@@ -173,7 +173,7 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 
 	public function test_force_delete_pin_keeps_image_used_by_other_pin() {
 		list( $pin, $att ) = $this->image_pin();
-		$other             = self::factory()->post->create( array( 'post_type' => 'korkwand_pin', 'post_author' => $this->user ) );
+		$other             = self::factory()->post->create( array( 'post_type' => 'zettelkork_pin', 'post_author' => $this->user ) );
 		set_post_thumbnail( $other, $att );
 		wp_delete_post( $pin, true );
 		$this->assertNotNull( get_post( $att ) );
@@ -242,7 +242,7 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 	}
 
 	public function test_uninstall_deletes_pins_behind_an_undeletable_one() {
-		delete_option( 'korkwand_delete_data_on_uninstall' );
+		delete_option( 'zettelkork_delete_data_on_uninstall' );
 		$ids     = array( $this->pin_aged( 1 )->ID, $this->pin_aged( 1 )->ID );
 		$blocked = $ids[0];
 		$block   = static fn( $check, $post ) => $post->ID === $blocked ? false : $check;
@@ -250,7 +250,7 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 		Cleanup::uninstall();
 		remove_filter( 'pre_delete_post', $block, 10 );
 		$this->assertNull( get_post( $ids[1] ) );
-		\Korkwand\Permissions::install_caps();
+		\Zettelkork\Permissions::install_caps();
 		Plugin::activate();
 		wp_delete_post( $blocked, true );
 	}
@@ -259,36 +259,36 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 		$this->assertNotFalse( has_action( 'wpmu_delete_user', array( Cleanup::class, 'delete_user_pins' ) ) );
 		$this->assertNotFalse( has_action( 'delete_user', array( Cleanup::class, 'delete_user_pins' ) ) );
 		$this->assertNotFalse( has_action( 'before_delete_post', array( Cleanup::class, 'delete_attachment' ) ) );
-		$this->assertNotFalse( has_action( 'korkwand_daily_cleanup', array( Cleanup::class, 'daily' ) ) );
+		$this->assertNotFalse( has_action( 'zettelkork_daily_cleanup', array( Cleanup::class, 'daily' ) ) );
 		$this->assertNotFalse( has_action( 'pre_delete_term', array( Cleanup::class, 'delete_board_pins' ) ) );
 	}
 
 	public function test_cron_scheduled_on_activate() {
-		wp_clear_scheduled_hook( 'korkwand_daily_cleanup' );
-		$this->assertFalse( wp_next_scheduled( 'korkwand_daily_cleanup' ) );
+		wp_clear_scheduled_hook( 'zettelkork_daily_cleanup' );
+		$this->assertFalse( wp_next_scheduled( 'zettelkork_daily_cleanup' ) );
 		Plugin::activate();
-		$first = wp_next_scheduled( 'korkwand_daily_cleanup' );
+		$first = wp_next_scheduled( 'zettelkork_daily_cleanup' );
 		$this->assertNotFalse( $first );
 		Plugin::activate();
-		$this->assertSame( $first, wp_next_scheduled( 'korkwand_daily_cleanup' ) );
-		$this->assertSame( 'daily', wp_get_schedule( 'korkwand_daily_cleanup' ) );
+		$this->assertSame( $first, wp_next_scheduled( 'zettelkork_daily_cleanup' ) );
+		$this->assertSame( 'daily', wp_get_schedule( 'zettelkork_daily_cleanup' ) );
 	}
 
 	public function test_cron_cleared_on_deactivate() {
 		Plugin::activate();
 		Plugin::deactivate();
-		$this->assertFalse( wp_next_scheduled( 'korkwand_daily_cleanup' ) );
+		$this->assertFalse( wp_next_scheduled( 'zettelkork_daily_cleanup' ) );
 		Plugin::activate();
 	}
 
 	public function test_uninstall_removes_everything_by_default() {
-		delete_option( 'korkwand_delete_data_on_uninstall' );
-		$be                = self::factory()->user->create( array( 'role' => 'korkwand_editor' ) );
+		delete_option( 'zettelkork_delete_data_on_uninstall' );
+		$be                = self::factory()->user->create( array( 'role' => 'zettelkork_editor' ) );
 		list( $pin, $att ) = $this->image_pin();
 		$trashed           = $this->pin_aged( 1 );
 		wp_trash_post( $trashed->ID );
 		$rl_user = self::factory()->user->create();
-		set_transient( "korkwand_rl_{$rl_user}", array( time() ), 3600 );
+		set_transient( "zettelkork_rl_{$rl_user}", array( time() ), 3600 );
 		$term_id = $this->board->term_id;
 
 		Cleanup::uninstall();
@@ -296,34 +296,34 @@ class Korkwand_Test_Cleanup extends WP_UnitTestCase {
 		$this->assertNull( get_post( $pin ) );
 		$this->assertNull( get_post( $att ) );
 		$this->assertNull( get_post( $trashed->ID ) );
-		$this->assertNull( get_term( $term_id, 'korkwand_board' ) );
-		$this->assertFalse( get_transient( "korkwand_rl_{$rl_user}" ) );
-		$this->assertFalse( wp_next_scheduled( 'korkwand_daily_cleanup' ) );
-		$this->assertFalse( get_role( 'administrator' )->has_cap( 'korkwand_moderate' ) );
-		$this->assertFalse( get_option( 'korkwand_delete_data_on_uninstall', false ) );
-		$this->assertNull( get_role( 'korkwand_editor' ) );
+		$this->assertNull( get_term( $term_id, 'zettelkork_board' ) );
+		$this->assertFalse( get_transient( "zettelkork_rl_{$rl_user}" ) );
+		$this->assertFalse( wp_next_scheduled( 'zettelkork_daily_cleanup' ) );
+		$this->assertFalse( get_role( 'administrator' )->has_cap( 'zettelkork_moderate' ) );
+		$this->assertFalse( get_option( 'zettelkork_delete_data_on_uninstall', false ) );
+		$this->assertNull( get_role( 'zettelkork_editor' ) );
 		$this->assertContains( 'subscriber', get_userdata( $be )->roles );
-		$this->assertFalse( get_role( 'editor' )->has_cap( 'korkwand_post' ) );
-		$this->assertFalse( get_role( 'subscriber' )->has_cap( 'korkwand_post' ) );
-		\Korkwand\Permissions::install_caps();
+		$this->assertFalse( get_role( 'editor' )->has_cap( 'zettelkork_post' ) );
+		$this->assertFalse( get_role( 'subscriber' )->has_cap( 'zettelkork_post' ) );
+		\Zettelkork\Permissions::install_caps();
 		Plugin::activate();
 	}
 
 	public function test_uninstall_keeps_data_when_option_is_zero() {
-		update_option( 'korkwand_delete_data_on_uninstall', '0' );
+		update_option( 'zettelkork_delete_data_on_uninstall', '0' );
 		$pin = $this->pin_aged( 1 );
 
 		Cleanup::uninstall();
 
 		$this->assertNotNull( get_post( $pin->ID ) );
-		$this->assertInstanceOf( WP_Term::class, get_term( $this->board->term_id, 'korkwand_board' ) );
-		$this->assertFalse( get_option( 'korkwand_delete_data_on_uninstall', false ) );
-		\Korkwand\Permissions::install_caps();
+		$this->assertInstanceOf( WP_Term::class, get_term( $this->board->term_id, 'zettelkork_board' ) );
+		$this->assertFalse( get_option( 'zettelkork_delete_data_on_uninstall', false ) );
+		\Zettelkork\Permissions::install_caps();
 		Plugin::activate();
 	}
 
 	public function test_uninstall_php_guards_direct_access() {
-		$src = file_get_contents( KORKWAND_DIR . 'uninstall.php' );
+		$src = file_get_contents( ZETTELKORK_DIR . 'uninstall.php' );
 		$this->assertStringContainsString( "defined( 'WP_UNINSTALL_PLUGIN' )", $src );
 		$this->assertStringContainsString( 'Cleanup::uninstall()', $src );
 	}

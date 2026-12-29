@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Korkwand 0.2.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/korkwand\n"
+"Project-Id-Version: Zettelkork – Community Pinboard 0.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/zettelkork\n"
 "POT-Creation-Date: 2026-11-18T11:40:02+00:00\n"
 "PO-Revision-Date: 2026-11-18 12:00+0000\n"
 "Last-Translator: werthdavid\n"
@@ -12,22 +12,22 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Domain: korkwand\n"
+"X-Domain: zettelkork\n"
 
 #. Plugin Name of the plugin
-#: korkwand.php includes/class-model.php:18 includes/class-privacy.php:36
+#: zettelkork.php includes/class-model.php:18 includes/class-privacy.php:36
 #: includes/class-privacy.php:44 includes/class-privacy.php:79
 #: blocks/board/edit.js:16
-msgid "Korkwand"
-msgstr "Korkwand"
+msgid "Zettelkork"
+msgstr "Zettelkork"
 
 #. Plugin URI of the plugin
-#: korkwand.php
-msgid "https://github.com/werthdavid/korkwand"
-msgstr "https://github.com/werthdavid/korkwand"
+#: zettelkork.php
+msgid "https://github.com/werthdavid/zettelkork"
+msgstr "https://github.com/werthdavid/zettelkork"
 
 #. Description of the plugin
-#: korkwand.php
+#: zettelkork.php
 msgid ""
 "A cork pinboard for WordPress: board editors pin post-it notes and photos, "
 "everyone else just looks."
@@ -36,12 +36,12 @@ msgstr ""
 "an, alle anderen schauen nur."
 
 #. Author of the plugin
-#: korkwand.php
+#: zettelkork.php
 msgid "werthdavid"
 msgstr "werthdavid"
 
 #. Author URI of the plugin
-#: korkwand.php
+#: zettelkork.php
 msgid "https://github.com/werthdavid"
 msgstr "https://github.com/werthdavid"
 
@@ -124,8 +124,8 @@ msgid "Settings"
 msgstr "Einstellungen"
 
 #: includes/class-admin.php:227
-msgid "Korkwand – Settings"
-msgstr "Korkwand – Einstellungen"
+msgid "Zettelkork – Settings"
+msgstr "Zettelkork – Einstellungen"
 
 #: includes/class-admin.php:232
 msgid "Uninstall"
@@ -306,8 +306,8 @@ msgid "A valid image is required."
 msgstr "Ein gültiges Bild ist erforderlich."
 
 #: includes/class-privacy.php:26
-msgid "Korkwand pinboard"
-msgstr "Korkwand-Pinnwand"
+msgid "Zettelkork pinboard"
+msgstr "Zettelkork-Pinnwand"
 
 #: includes/class-privacy.php:27
 msgid "Suggested text. Review it and adapt it to how you use the plugin."
@@ -548,8 +548,8 @@ msgid "The image could not be processed."
 msgstr "Das Bild konnte nicht verarbeitet werden."
 
 #: includes/class-upload.php:151
-msgid "Korkwand image"
-msgstr "Korkwand-Bild"
+msgid "Zettelkork image"
+msgstr "Zettelkork-Bild"
 
 #: includes/class-upload.php:160
 msgid "The image could not be saved."
@@ -581,8 +581,8 @@ msgstr "Datum anzeigen"
 
 #: blocks/board/block.json
 msgctxt "block title"
-msgid "Korkwand board"
-msgstr "Korkwand-Pinnwand"
+msgid "Zettelkork board"
+msgstr "Zettelkork-Pinnwand"
 
 #: blocks/board/block.json blocks/latest/block.json
 msgctxt "block keyword"
@@ -596,20 +596,20 @@ msgstr "Zettel"
 
 #: blocks/board/block.json blocks/latest/block.json
 msgctxt "block keyword"
-msgid "korkwand"
-msgstr "Korkwand"
+msgid "zettelkork"
+msgstr "Zettelkork"
 
 #: blocks/board/block.json
 msgctxt "block description"
-msgid "Displays a Korkwand pinboard with notes and images."
+msgid "Displays a Zettelkork pinboard with notes and images."
 msgstr "Zeigt eine Pinnwand mit Zetteln und Bildern."
 
 #: blocks/latest/block.json
 msgctxt "block title"
-msgid "Korkwand latest notes"
-msgstr "Korkwand: Neueste Zettel"
+msgid "Zettelkork latest notes"
+msgstr "Zettelkork: Neueste Zettel"
 
 #: blocks/latest/block.json
 msgctxt "block description"
-msgid "Lists the newest notes of a Korkwand pinboard."
+msgid "Lists the newest notes of a Zettelkork pinboard."
 msgstr "Zeigt die neuesten Zettel einer Pinnwand als Liste."

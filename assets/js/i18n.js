@@ -1,8 +1,8 @@
-// UI strings are translated in PHP (Render::js_strings) and handed over as window.Korkwand.i18n,
+// UI strings are translated in PHP (Render::js_strings) and handed over as window.Zettelkork.i18n,
 // because script modules cannot use wp_set_script_translations().
 // t('imageTooLarge', '8') replaces each %s in order.
 export function t(key, ...args) {
-	const strings = (window.Korkwand && window.Korkwand.i18n) || {};
+	const strings = (window.Zettelkork && window.Zettelkork.i18n) || {};
 	let out = typeof strings[key] === 'string' ? strings[key] : key;
 	for (const arg of args) {
 		out = out.replace('%s', String(arg));
@@ -12,5 +12,5 @@ export function t(key, ...args) {
 
 // Localised effective upload limit as text ("8" or "1,5"), provided by the server.
 export function maxLabel() {
-	return String((window.Korkwand && window.Korkwand.maxLabel) || '8');
+	return String((window.Zettelkork && window.Zettelkork.maxLabel) || '8');
 }

@@ -3,7 +3,7 @@
  * Validated image upload (JPEG/PNG/WebP, max. 8 MB) with metadata stripping.
  */
 
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ class Upload {
 	}
 
 	private static function error( string $message ): \WP_Error {
-		return new \WP_Error( 'korkwand_upload', $message, array( 'status' => 400 ) );
+		return new \WP_Error( 'zettelkork_upload', $message, array( 'status' => 400 ) );
 	}
 
 	/**
@@ -34,7 +34,7 @@ class Upload {
 			return;
 		}
 		$id = (int) get_queried_object_id();
-		if ( $id > 0 && get_post_meta( $id, '_korkwand_upload', true ) ) {
+		if ( $id > 0 && get_post_meta( $id, '_zettelkork_upload', true ) ) {
 			global $wp_query;
 			$wp_query->set_404();
 			status_header( 404 );
@@ -56,7 +56,7 @@ class Upload {
 	/** Error message "Image too large" with the effective limit. */
 	public static function too_large_error(): \WP_Error {
 		/* translators: %s: maximum upload size in MB */
-		return self::error( sprintf( __( 'The image is too large (maximum %s MB).', 'korkwand' ), self::max_label() ) );
+		return self::error( sprintf( __( 'The image is too large (maximum %s MB).', 'zettelkork' ), self::max_label() ) );
 	}
 
 	/** Translates a PHP upload error code (UPLOAD_ERR_*) into a WP_Error. */
@@ -64,7 +64,7 @@ class Upload {
 		if ( UPLOAD_ERR_INI_SIZE === $code || UPLOAD_ERR_FORM_SIZE === $code ) {
 			return self::too_large_error();
 		}
-		return self::error( __( 'The upload failed. Please try again.', 'korkwand' ) );
+		return self::error( __( 'The upload failed. Please try again.', 'zettelkork' ) );
 	}
 
 	/**
@@ -72,13 +72,9 @@ class Upload {
 	 *
 	 * @param array $file    Entry in $_FILES format.
 	 * @param int   $user_id Author of the attachment.
-	 * @return int|\WP_Error Attachment ID or error (code korkwand_upload, status 400).
+	 * @return int|\WP_Error Attachment ID or error (code zettelkork_upload, status 400).
 	 */
 	public static function handle( array $file, int $user_id ) {
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-
 		$mimes = self::mimes();
 		$tmp   = isset( $file['tmp_name'] ) ? (string) $file['tmp_name'] : '';
 		$name  = isset( $file['name'] ) ? (string) $file['name'] : '';
@@ -88,13 +84,13 @@ class Upload {
 			return self::upload_error( (int) ( $file['error'] ?? UPLOAD_ERR_NO_FILE ) );
 		}
 		if ( '' === $tmp || ! is_file( $tmp ) ) {
-			return self::error( __( 'No file was uploaded.', 'korkwand' ) );
+			return self::error( __( 'No file was uploaded.', 'zettelkork' ) );
 		}
 		$size = max( (int) ( $file['size'] ?? 0 ), (int) filesize( $tmp ) );
 		if ( $size > self::max_bytes() ) {
 			return self::too_large_error();
 		}
-		$type_msg = __( 'Only JPEG, PNG and WebP images are allowed.', 'korkwand' );
+		$type_msg = __( 'Only JPEG, PNG and WebP images are allowed.', 'zettelkork' );
 
 		$check = wp_check_filetype_and_ext( $tmp, $name, $mimes );
 		if ( empty( $check['type'] ) || ! in_array( $check['type'], $mimes, true ) ) {
@@ -105,17 +101,18 @@ class Upload {
 			return self::error( $type_msg );
 		}
 		if ( (int) $info[0] * (int) $info[1] > self::MAX_PIXELS ) {
-			return self::error( __( 'The image dimensions are too large.', 'korkwand' ) );
+			return self::error( __( 'The image dimensions are too large.', 'zettelkork' ) );
 		}
 
 		// 2. Strip metadata in the temp directory (re-encode) before the file becomes publicly reachable.
 		wp_raise_memory_limit( 'image' );
+		require_once ABSPATH . 'wp-admin/includes/file.php'; // wp_tempnam(), wp_handle_sideload().
 		$clean = wp_tempnam( $name );
 		if ( ! $clean || ! self::reencode( $tmp, $check['type'], $clean ) ) {
 			if ( $clean ) {
 				wp_delete_file( $clean );
 			}
-			return self::error( __( 'The image could not be processed.', 'korkwand' ) );
+			return self::error( __( 'The image could not be processed.', 'zettelkork' ) );
 		}
 		$file['tmp_name'] = $clean;
 		$file['size']     = (int) filesize( $clean );
@@ -126,7 +123,7 @@ class Upload {
 			'image/webp' => 'webp',
 		);
 		$ext          = $exts[ $check['type'] ];
-		$file['name'] = 'korkwand-' . wp_generate_password( 12, false ) . '.' . $ext;
+		$file['name'] = 'zettelkork-' . wp_generate_password( 12, false ) . '.' . $ext;
 
 		// 3. Move the cleaned file into the media library.
 		$moved = wp_handle_sideload(
@@ -148,7 +145,7 @@ class Upload {
 			array(
 				'post_author'    => $user_id,
 				'post_mime_type' => $mime,
-				'post_title'     => __( 'Korkwand image', 'korkwand' ),
+				'post_title'     => __( 'Zettelkork image', 'zettelkork' ),
 				'post_status'    => 'inherit',
 			),
 			$path,
@@ -157,9 +154,10 @@ class Upload {
 		);
 		if ( is_wp_error( $id ) || ! $id ) {
 			wp_delete_file( $path );
-			return self::error( __( 'The image could not be saved.', 'korkwand' ) );
+			return self::error( __( 'The image could not be saved.', 'zettelkork' ) );
 		}
-		update_post_meta( $id, '_korkwand_upload', 1 );
+		update_post_meta( $id, '_zettelkork_upload', 1 );
+		require_once ABSPATH . 'wp-admin/includes/image.php'; // wp_generate_attachment_metadata().
 		wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $path ) );
 
 		return (int) $id;

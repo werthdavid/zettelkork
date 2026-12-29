@@ -1,11 +1,11 @@
-// Korkwand frontend: scaling, drag & drop, note menu, create/edit/delete, lightbox.
+// Zettelkork frontend: scaling, drag & drop, note menu, create/edit/delete, lightbox.
 // User content is rendered exclusively via textContent/createElement (never innerHTML).
-import { scaleFor, toLogical, clamp } from 'korkwand-geometry';
-import { listPins, createPin, updatePin, deletePin, SessionExpiredError } from 'korkwand-api';
-import { openPinDialog } from 'korkwand-dialog';
-import { openLightbox } from 'korkwand-lightbox';
-import { t } from 'korkwand-i18n';
-import { parseNoteHash, duplicateIndexes, PIN_ID_PREFIX } from 'korkwand-hash';
+import { scaleFor, toLogical, clamp } from 'zettelkork-geometry';
+import { listPins, createPin, updatePin, deletePin, SessionExpiredError } from 'zettelkork-api';
+import { openPinDialog } from 'zettelkork-dialog';
+import { openLightbox } from 'zettelkork-lightbox';
+import { t } from 'zettelkork-i18n';
+import { parseNoteHash, duplicateIndexes, PIN_ID_PREFIX } from 'zettelkork-hash';
 
 const LIST_BREAKPOINT = 480;
 const DRAG_THRESHOLD = 4;
@@ -17,7 +17,7 @@ const HIGHLIGHT_MS = 2500;
 function renderPin(p, loggedIn) {
 	const isImage = p.type === 'image' && p.image;
 	const a = document.createElement('article');
-	a.className = 'korkwand-pin korkwand-pin--' + (isImage ? 'image' : 'postit') + (p.sticky ? ' korkwand-pin--sticky' : '');
+	a.className = 'zettelkork-pin zettelkork-pin--' + (isImage ? 'image' : 'postit') + (p.sticky ? ' zettelkork-pin--sticky' : '');
 	a.dataset.id = String(p.id);
 	a.dataset.x = String(p.x);
 	a.dataset.y = String(p.y);
@@ -29,9 +29,9 @@ function renderPin(p, loggedIn) {
 
 	if (isImage) {
 		const fig = document.createElement('figure');
-		fig.className = 'korkwand-figure';
+		fig.className = 'zettelkork-figure';
 		const link = document.createElement('a');
-		link.className = 'korkwand-lightbox';
+		link.className = 'zettelkork-lightbox';
 		link.href = p.image.full;
 		const img = document.createElement('img');
 		img.src = p.image.thumb;
@@ -60,7 +60,7 @@ function renderPin(p, loggedIn) {
 	}
 	if (loggedIn && p.author) {
 		const au = document.createElement('span');
-		au.className = 'korkwand-author';
+		au.className = 'zettelkork-author';
 		au.textContent = p.author;
 		a.appendChild(au);
 	}
@@ -69,10 +69,10 @@ function renderPin(p, loggedIn) {
 }
 
 function addMenuButton(article) {
-	if (article.querySelector(':scope > .korkwand-menu-btn')) return;
+	if (article.querySelector(':scope > .zettelkork-menu-btn')) return;
 	const b = document.createElement('button');
 	b.type = 'button';
-	b.className = 'korkwand-menu-btn';
+	b.className = 'zettelkork-menu-btn';
 	b.setAttribute('aria-label', t('openMenu'));
 	b.setAttribute('aria-haspopup', 'true');
 	b.textContent = '⋯';
@@ -87,10 +87,10 @@ class Board {
 		this.slug = root.dataset.board;
 		this.height = parseInt(root.dataset.height, 10) || 700;
 		this.canPost = root.dataset.canPost === '1';
-		this.board = root.querySelector('.korkwand-board');
-		this.canvas = root.querySelector('.korkwand-canvas');
+		this.board = root.querySelector('.zettelkork-board');
+		this.canvas = root.querySelector('.zettelkork-canvas');
 		this.scale = 1;
-		this.loggedIn = this.canPost || !!root.querySelector('.korkwand-author');
+		this.loggedIn = this.canPost || !!root.querySelector('.zettelkork-author');
 		this.drag = null;
 		this.suppressClickUntil = 0;
 		this.noticeTimer = 0;
@@ -98,9 +98,9 @@ class Board {
 		this.layout();
 		new ResizeObserver(() => this.layout()).observe(root);
 
-		this.canvas.querySelectorAll('.korkwand-pin[data-can-edit="1"]').forEach(addMenuButton);
+		this.canvas.querySelectorAll('.zettelkork-pin[data-can-edit="1"]').forEach(addMenuButton);
 
-		const add = root.querySelector('.korkwand-add');
+		const add = root.querySelector('.zettelkork-add');
 		if (add) add.addEventListener('click', () => this.openCreate(add));
 
 		this.highlightTimer = 0;
@@ -126,15 +126,15 @@ class Board {
 		const list = this.inList;
 		// Scaled view: no scrolling (overflow:hidden via CSS). Set the class before measuring,
 		// so that clientWidth does not subtract a scrollbar.
-		this.root.classList.toggle('korkwand--scaled', !list);
+		this.root.classList.toggle('zettelkork--scaled', !list);
 		if (list) {
 			this.scale = 1;
-			this.root.style.removeProperty('--korkwand-scale');
+			this.root.style.removeProperty('--zettelkork-scale');
 			this.board.style.height = '';
 			return;
 		}
 		this.scale = scaleFor(this.board.clientWidth);
-		this.root.style.setProperty('--korkwand-scale', String(this.scale));
+		this.root.style.setProperty('--zettelkork-scale', String(this.scale));
 		const cs = getComputedStyle(this.board);
 		const extra = cs.boxSizing === 'border-box'
 			? parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)
@@ -144,7 +144,7 @@ class Board {
 
 	/* ------------------------------ Deep link ------------------------------ */
 
-	// #korkwand-note-{id} (element id is korkwand-pin-{id}): scroll to the note, highlight it briefly and move focus to it. Only reacts to
+	// #zettelkork-note-{id} (element id is zettelkork-pin-{id}): scroll to the note, highlight it briefly and move focus to it. Only reacts to
 	// notes that exist on this board (the server gives ids to the first rendering of a board only).
 	deepLink() {
 		const id = parseNoteHash(location.hash);
@@ -164,20 +164,20 @@ class Board {
 		this.board.scrollTop = 0;
 		this.board.scrollLeft = 0;
 
-		this.canvas.querySelectorAll('.korkwand-pin--highlight').forEach((el) => el.classList.remove('korkwand-pin--highlight'));
+		this.canvas.querySelectorAll('.zettelkork-pin--highlight').forEach((el) => el.classList.remove('zettelkork-pin--highlight'));
 		void pin.offsetWidth; // restart the CSS animation when the same note is linked again
-		pin.classList.add('korkwand-pin--highlight');
+		pin.classList.add('zettelkork-pin--highlight');
 		clearTimeout(this.highlightTimer);
-		this.highlightTimer = setTimeout(() => pin.classList.remove('korkwand-pin--highlight'), HIGHLIGHT_MS);
+		this.highlightTimer = setTimeout(() => pin.classList.remove('zettelkork-pin--highlight'), HIGHLIGHT_MS);
 	}
 
 	/* ------------------------------ Notices ------------------------------ */
 
 	notice(msg, persistent = false) {
-		let n = this.root.querySelector('.korkwand-notice');
+		let n = this.root.querySelector('.zettelkork-notice');
 		if (!n) {
 			n = document.createElement('div');
-			n.className = 'korkwand-notice';
+			n.className = 'zettelkork-notice';
 			n.setAttribute('role', 'alert');
 			this.board.before(n); // directly below the toolbar, if there is one
 		}
@@ -198,16 +198,16 @@ class Board {
 			e.stopPropagation();
 			return;
 		}
-		const menuBtn = e.target.closest('.korkwand-menu-btn');
+		const menuBtn = e.target.closest('.zettelkork-menu-btn');
 		if (menuBtn) {
 			e.preventDefault();
 			this.openMenu(menuBtn);
 			return;
 		}
-		const link = e.target.closest('a.korkwand-lightbox');
+		const link = e.target.closest('a.zettelkork-lightbox');
 		if (link && this.canvas.contains(link)) {
 			e.preventDefault();
-			const cap = link.closest('.korkwand-pin').querySelector('figcaption');
+			const cap = link.closest('.zettelkork-pin').querySelector('figcaption');
 			openLightbox(link.href, cap ? cap.textContent : '', link);
 		}
 	}
@@ -216,8 +216,8 @@ class Board {
 
 	onPointerDown(e) {
 		if (this.drag || this.inList) return;
-		const pin = e.target.closest('.korkwand-pin[data-can-edit="1"]');
-		if (!pin || e.target.closest('.korkwand-menu-btn') || !this.canvas.contains(pin)) return;
+		const pin = e.target.closest('.zettelkork-pin[data-can-edit="1"]');
+		if (!pin || e.target.closest('.zettelkork-menu-btn') || !this.canvas.contains(pin)) return;
 		if (e.pointerType === 'mouse' && e.button !== 0) return;
 
 		const d = {
@@ -257,7 +257,7 @@ class Board {
 		const d = this.drag;
 		if (!d || d.active) return;
 		d.active = true;
-		d.pin.classList.add('korkwand-pin--dragging');
+		d.pin.classList.add('zettelkork-pin--dragging');
 		try { d.pin.setPointerCapture(d.pointerId); } catch (err) { /* Pointer evtl. schon weg */ }
 		if (d.touch && navigator.vibrate) navigator.vibrate(10);
 	}
@@ -294,7 +294,7 @@ class Board {
 		document.removeEventListener('pointerup', d.onUp);
 		document.removeEventListener('pointercancel', d.onCancel);
 		document.removeEventListener('contextmenu', d.onContext);
-		d.pin.classList.remove('korkwand-pin--dragging');
+		d.pin.classList.remove('zettelkork-pin--dragging');
 		try { d.pin.releasePointerCapture(d.pointerId); } catch (err) { /* ignore */ }
 		this.drag = null;
 		return d;
@@ -345,7 +345,7 @@ class Board {
 			this.closeMenu();
 			if (same) return;
 		}
-		const article = btn.closest('.korkwand-pin');
+		const article = btn.closest('.zettelkork-pin');
 		const id = article.dataset.id;
 		let pin;
 		try {
@@ -356,7 +356,7 @@ class Board {
 		if (!pin) return this.notice(t('noteGone'));
 
 		const menu = document.createElement('div');
-		menu.className = 'korkwand-menu';
+		menu.className = 'zettelkork-menu';
 		menu.setAttribute('role', 'menu');
 		const items = [
 			[t('edit'), () => this.openEdit(pin, btn)],
@@ -411,7 +411,7 @@ class Board {
 	/* ------------------------------ Actions ------------------------------ */
 
 	replaceArticle(p) {
-		const old = this.canvas.querySelector(`.korkwand-pin[data-id="${p.id}"]`);
+		const old = this.canvas.querySelector(`.zettelkork-pin[data-id="${p.id}"]`);
 		const fresh = renderPin(p, this.loggedIn);
 		const noteId = PIN_ID_PREFIX + p.id;
 		// Keep the deep-link id (or add it unless another board instance on the page already owns it).
@@ -457,7 +457,7 @@ class Board {
 		if (!window.confirm(t('confirmDelete'))) return;
 		try {
 			await deletePin(pin.id);
-			const art = this.canvas.querySelector(`.korkwand-pin[data-id="${pin.id}"]`);
+			const art = this.canvas.querySelector(`.zettelkork-pin[data-id="${pin.id}"]`);
 			if (art) art.remove();
 		} catch (err) {
 			this.fail(err);
@@ -475,15 +475,15 @@ class Board {
 
 // The same board may be rendered more than once (server ids are always output): keep the first id in DOM order.
 function dedupeNoteIds() {
-	const pins = [...document.querySelectorAll('.korkwand-pin[id^="' + PIN_ID_PREFIX + '"]')];
+	const pins = [...document.querySelectorAll('.zettelkork-pin[id^="' + PIN_ID_PREFIX + '"]')];
 	duplicateIndexes(pins.map((el) => el.id)).forEach((i) => pins[i].removeAttribute('id'));
 }
 
 function init() {
 	dedupeNoteIds();
-	document.querySelectorAll('.korkwand').forEach((root) => {
-		if (root.dataset.korkwandInit) return;
-		root.dataset.korkwandInit = '1';
+	document.querySelectorAll('.zettelkork').forEach((root) => {
+		if (root.dataset.zettelkorkInit) return;
+		root.dataset.zettelkorkInit = '1';
 		new Board(root);
 	});
 }

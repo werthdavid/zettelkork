@@ -1,13 +1,13 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "korkwand/latest",
-	"title": "Korkwand latest notes",
-	"keywords": [ "pinboard", "notes", "korkwand" ],
+	"name": "zettelkork/latest",
+	"title": "Zettelkork latest notes",
+	"keywords": [ "pinboard", "notes", "zettelkork" ],
 	"category": "widgets",
 	"icon": "sticky",
-	"description": "Lists the newest notes of a Korkwand pinboard.",
-	"textdomain": "korkwand",
+	"description": "Lists the newest notes of a Zettelkork pinboard.",
+	"textdomain": "zettelkork",
 	"license": "GPL-2.0-or-later",
 	"attributes": {
 		"board": { "type": "string", "default": "" },
@@ -20,7 +20,7 @@
 		"spacing": { "margin": true, "padding": true },
 		"typography": { "fontSize": true }
 	},
-	"editorScript": "korkwand-latest-editor",
-	"style": "korkwand-latest-style",
+	"editorScript": "zettelkork-latest-editor",
+	"style": "zettelkork-latest-style",
 	"render": "file:./render.php"
 }

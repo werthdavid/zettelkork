@@ -2,11 +2,11 @@
 /**
  * Tests for the "Latest notes" list, shortcode and block.
  */
-use Korkwand\Boards;
-use Korkwand\Latest;
-use Korkwand\Pins;
+use Zettelkork\Boards;
+use Zettelkork\Latest;
+use Zettelkork\Pins;
 
-class Korkwand_Test_Latest extends WP_UnitTestCase {
+class Zettelkork_Test_Latest extends WP_UnitTestCase {
 
 	private \WP_Term $a;
 	private \WP_Term $b;
@@ -22,8 +22,8 @@ class Korkwand_Test_Latest extends WP_UnitTestCase {
 	}
 
 	private function board( string $slug ): \WP_Term {
-		$id = self::factory()->term->create( array( 'taxonomy' => 'korkwand_board', 'name' => $slug, 'slug' => $slug ) );
-		return get_term( $id, 'korkwand_board' );
+		$id = self::factory()->term->create( array( 'taxonomy' => 'zettelkork_board', 'name' => $slug, 'slug' => $slug ) );
+		return get_term( $id, 'zettelkork_board' );
 	}
 
 	/** Creates a post-it; $age = seconds in the past. */
@@ -47,7 +47,7 @@ class Korkwand_Test_Latest extends WP_UnitTestCase {
 	}
 
 	private function labels( string $html ): array {
-		preg_match_all( '#<li class="korkwand-latest__item">(.*?)</li>#s', $html, $m );
+		preg_match_all( '#<li class="zettelkork-latest__item">(.*?)</li>#s', $html, $m );
 		return array_map( static fn( $li ) => trim( wp_strip_all_tags( preg_replace( '#<time.*#s', '', $li ) ) ), $m[1] );
 	}
 
@@ -65,13 +65,13 @@ class Korkwand_Test_Latest extends WP_UnitTestCase {
 	}
 
 	public function test_expired_excluded_per_board_lifetime_sticky_kept() {
-		update_term_meta( $this->a->term_id, 'korkwand_lifetime_days', 1 );
-		update_term_meta( $this->b->term_id, 'korkwand_lifetime_days', 1000 );
+		update_term_meta( $this->a->term_id, 'zettelkork_lifetime_days', 1 );
+		update_term_meta( $this->b->term_id, 'zettelkork_lifetime_days', 1000 );
 		$this->note( $this->a, 'a-expired', 2 * DAY_IN_SECONDS );
 		$this->note( $this->a, 'a-fresh', 60 );
 		$this->note( $this->b, 'b-old-but-never-expires', 500 * DAY_IN_SECONDS );
 		$sticky = $this->note( $this->a, 'a-sticky-old', 10 * DAY_IN_SECONDS );
-		update_post_meta( $sticky, '_korkwand_sticky', 1 );
+		update_post_meta( $sticky, '_zettelkork_sticky', 1 );
 		$labels = $this->labels( Latest::render( array() ) );
 		$this->assertNotContains( 'a-expired', $labels );
 		$this->assertSame( array( 'a-fresh', 'a-sticky-old', 'b-old-but-never-expires' ), $labels );
@@ -80,7 +80,7 @@ class Korkwand_Test_Latest extends WP_UnitTestCase {
 	public function test_sticky_does_not_float_to_top() {
 		$old = $this->note( $this->a, 'old-sticky', 1000 );
 		$this->note( $this->a, 'newer', 10 );
-		update_post_meta( $old, '_korkwand_sticky', 1 );
+		update_post_meta( $old, '_zettelkork_sticky', 1 );
 		$this->assertSame( array( 'newer', 'old-sticky' ), $this->labels( Latest::render( array( 'board' => 'alpha' ) ) ) );
 	}
 
@@ -142,10 +142,10 @@ class Korkwand_Test_Latest extends WP_UnitTestCase {
 	public function test_guest_sees_no_author_member_does() {
 		$this->note( $this->a, 'authored' );
 		$this->assertStringNotContainsString( 'Anna Beispiel', Latest::render( array() ) );
-		$this->assertStringNotContainsString( 'korkwand-latest__author', Latest::render( array() ) );
+		$this->assertStringNotContainsString( 'zettelkork-latest__author', Latest::render( array() ) );
 		wp_set_current_user( $this->member );
 		$html = Latest::render( array() );
-		$this->assertStringContainsString( '<span class="korkwand-latest__author">Anna Beispiel</span>', $html );
+		$this->assertStringContainsString( '<span class="zettelkork-latest__author">Anna Beispiel</span>', $html );
 	}
 
 	public function test_link_uses_explicit_page_then_auto_page_else_plain_text() {
@@ -153,80 +153,80 @@ class Korkwand_Test_Latest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( '<a ', Latest::render( array() ) );
 		$this->assertStringContainsString( 'linked', Latest::render( array() ) );
 
-		$auto = self::factory()->post->create( array( 'post_type' => 'page', 'post_content' => '[korkwand board="alpha"]' ) );
+		$auto = self::factory()->post->create( array( 'post_type' => 'page', 'post_content' => '[zettelkork board="alpha"]' ) );
 		$html = Latest::render( array() );
-		$this->assertStringContainsString( '<a href="' . esc_url( get_permalink( $auto ) ) . '#korkwand-note-' . $id . '">linked</a>', $html );
+		$this->assertStringContainsString( '<a href="' . esc_url( get_permalink( $auto ) ) . '#zettelkork-note-' . $id . '">linked</a>', $html );
 
 		$expl = self::factory()->post->create( array( 'post_type' => 'page' ) );
 		Boards::save_settings( $this->a->term_id, array( 'page_id' => (string) $expl ) );
 		$html = Latest::render( array() );
-		$this->assertStringContainsString( 'href="' . esc_url( get_permalink( $expl ) ) . '#korkwand-note-' . $id . '"', $html );
+		$this->assertStringContainsString( 'href="' . esc_url( get_permalink( $expl ) ) . '#zettelkork-note-' . $id . '"', $html );
 	}
 
 	public function test_empty_state() {
 		$html = Latest::render( array() );
-		$this->assertStringContainsString( 'class="korkwand-latest"', $html );
+		$this->assertStringContainsString( 'class="zettelkork-latest"', $html );
 		$this->assertStringContainsString( 'Nothing on the board yet.', $html );
-		$this->assertStringNotContainsString( 'korkwand-latest__item', $html );
+		$this->assertStringNotContainsString( 'zettelkork-latest__item', $html );
 	}
 
 	public function test_markup_structure() {
 		$this->note( $this->a, 'm' );
 		$html = Latest::render( array() );
-		$this->assertMatchesRegularExpression( '#^<div class="korkwand-latest"><ul class="korkwand-latest__list"><li class="korkwand-latest__item">.*</li></ul></div>$#s', $html );
+		$this->assertMatchesRegularExpression( '#^<div class="zettelkork-latest"><ul class="zettelkork-latest__list"><li class="zettelkork-latest__item">.*</li></ul></div>$#s', $html );
 	}
 
 	public function test_unknown_board_hint_only_for_admin() {
 		$this->assertSame( '', Latest::render( array( 'board' => 'nope' ) ) );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$html = Latest::render( array( 'board' => 'nope' ) );
-		$this->assertStringContainsString( 'korkwand-error', $html );
+		$this->assertStringContainsString( 'zettelkork-error', $html );
 		$this->assertStringContainsString( 'nope', $html );
 	}
 
 	public function test_shortcode() {
 		$this->note( $this->a, 'via-shortcode', 10 );
 		$this->note( $this->b, 'other', 5 );
-		$html = do_shortcode( '[korkwand_latest board="alpha" count="3" show_date="0"]' );
+		$html = do_shortcode( '[zettelkork_latest board="alpha" count="3" show_date="0"]' );
 		$this->assertSame( array( 'via-shortcode' ), $this->labels( $html ) );
 		$this->assertStringNotContainsString( '<time', $html );
 	}
 
 	public function test_block_registered_and_renders_with_wrapper() {
-		$this->assertTrue( WP_Block_Type_Registry::get_instance()->is_registered( 'korkwand/latest' ) );
+		$this->assertTrue( WP_Block_Type_Registry::get_instance()->is_registered( 'zettelkork/latest' ) );
 		$this->note( $this->a, 'via-block', 10 );
-		$html = do_blocks( '<!-- wp:korkwand/latest {"board":"alpha","count":2,"showDate":false,"align":"wide"} /-->' );
-		$this->assertStringContainsString( 'wp-block-korkwand-latest', $html );
+		$html = do_blocks( '<!-- wp:zettelkork/latest {"board":"alpha","count":2,"showDate":false,"align":"wide"} /-->' );
+		$this->assertStringContainsString( 'wp-block-zettelkork-latest', $html );
 		$this->assertStringContainsString( 'alignwide', $html );
 		$this->assertStringContainsString( 'via-block', $html );
 		$this->assertStringNotContainsString( '<time', $html );
-		$json = json_decode( file_get_contents( KORKWAND_DIR . 'blocks/latest/block.json' ), true );
+		$json = json_decode( file_get_contents( ZETTELKORK_DIR . 'blocks/latest/block.json' ), true );
 		$this->assertSame( 3, $json['apiVersion'] );
-		$this->assertSame( 'korkwand-latest-style', $json['style'] );
-		$this->assertSame( array( 'korkwand-latest-style' ), WP_Block_Type_Registry::get_instance()->get_registered( 'korkwand/latest' )->style_handles );
+		$this->assertSame( 'zettelkork-latest-style', $json['style'] );
+		$this->assertSame( array( 'zettelkork-latest-style' ), WP_Block_Type_Registry::get_instance()->get_registered( 'zettelkork/latest' )->style_handles );
 	}
 
 	public function test_block_renders_nothing_for_unknown_board_and_guest() {
-		$this->assertSame( '', trim( do_blocks( '<!-- wp:korkwand/latest {"board":"nope"} /-->' ) ) );
+		$this->assertSame( '', trim( do_blocks( '<!-- wp:zettelkork/latest {"board":"nope"} /-->' ) ) );
 	}
 
 	public function test_block_defaults() {
 		for ( $i = 0; $i < 7; $i++ ) {
 			$this->note( $this->a, 'n' . $i, 100 - $i );
 		}
-		$html = do_blocks( '<!-- wp:korkwand/latest /-->' );
+		$html = do_blocks( '<!-- wp:zettelkork/latest /-->' );
 		$this->assertCount( 5, $this->labels( $html ) );
 		$this->assertStringContainsString( '<time', $html );
 	}
 
 	public function test_assets_enqueued_only_when_rendered() {
-		$this->assertFalse( wp_style_is( 'korkwand-latest-style', 'enqueued' ) );
+		$this->assertFalse( wp_style_is( 'zettelkork-latest-style', 'enqueued' ) );
 		Latest::render( array( 'board' => 'nope' ) );
-		$this->assertFalse( wp_style_is( 'korkwand-latest-style', 'enqueued' ) );
+		$this->assertFalse( wp_style_is( 'zettelkork-latest-style', 'enqueued' ) );
 		Latest::render( array() );
-		$this->assertTrue( wp_style_is( 'korkwand-latest-style', 'enqueued' ) );
-		$this->assertFalse( wp_script_is( 'korkwand-config', 'enqueued' ) );
-		$this->assertFileExists( KORKWAND_DIR . 'assets/css/latest.css' );
+		$this->assertTrue( wp_style_is( 'zettelkork-latest-style', 'enqueued' ) );
+		$this->assertFalse( wp_script_is( 'zettelkork-config', 'enqueued' ) );
+		$this->assertFileExists( ZETTELKORK_DIR . 'assets/css/latest.css' );
 	}
 
 	public function test_query_count_does_not_grow_per_note() {
@@ -252,7 +252,7 @@ class Korkwand_Test_Latest extends WP_UnitTestCase {
 	}
 
 	public function test_german_translations_shipped_for_editor_and_php() {
-		$json = glob( KORKWAND_DIR . 'languages/korkwand-de_DE-*.json' );
+		$json = glob( ZETTELKORK_DIR . 'languages/zettelkork-de_DE-*.json' );
 		$found = array();
 		foreach ( $json as $file ) {
 			$data = json_decode( file_get_contents( $file ), true );
@@ -262,7 +262,7 @@ class Korkwand_Test_Latest extends WP_UnitTestCase {
 		}
 		$this->assertSame( array( 'Alle Pinnwände' ), $found['All boards'] ?? null );
 		$this->assertSame( array( 'Datum anzeigen' ), $found['Show date'] ?? null );
-		$po = file_get_contents( KORKWAND_DIR . 'languages/korkwand-de_DE.po' );
+		$po = file_get_contents( ZETTELKORK_DIR . 'languages/zettelkork-de_DE.po' );
 		$this->assertStringContainsString( "msgid \"Nothing on the board yet.\"\nmsgstr \"Noch nichts auf der Pinnwand.\"", $po );
 		$this->assertStringContainsString( "msgid \"Photo\"\nmsgstr \"Foto\"", $po );
 		$this->assertStringContainsString( "msgstr \"Pinnwand-Seite\"", $po );

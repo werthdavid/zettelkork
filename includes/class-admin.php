@@ -1,5 +1,5 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -8,25 +8,25 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Admin {
 
-	private const NONCE_ACTION = 'korkwand_board_settings';
-	private const NONCE_FIELD  = 'korkwand_board_nonce';
-	private const OPTION       = 'korkwand_delete_data_on_uninstall';
+	private const NONCE_ACTION = 'zettelkork_board_settings';
+	private const NONCE_FIELD  = 'zettelkork_board_nonce';
+	private const OPTION       = 'zettelkork_delete_data_on_uninstall';
 
 	public static function register(): void {
-		add_filter( 'manage_korkwand_pin_posts_columns', array( self::class, 'columns' ) );
-		add_action( 'manage_korkwand_pin_posts_custom_column', array( self::class, 'column' ), 10, 2 );
-		add_filter( 'manage_edit-korkwand_board_columns', array( self::class, 'board_columns' ) );
-		add_filter( 'manage_korkwand_board_custom_column', array( self::class, 'board_column' ), 10, 3 );
-		add_action( 'korkwand_board_add_form_fields', array( self::class, 'add_fields' ) );
-		add_action( 'korkwand_board_edit_form_fields', array( self::class, 'edit_fields' ) );
-		add_action( 'created_korkwand_board', array( self::class, 'save_term' ) );
-		add_action( 'edited_korkwand_board', array( self::class, 'save_term' ) );
+		add_filter( 'manage_zettelkork_pin_posts_columns', array( self::class, 'columns' ) );
+		add_action( 'manage_zettelkork_pin_posts_custom_column', array( self::class, 'column' ), 10, 2 );
+		add_filter( 'manage_edit-zettelkork_board_columns', array( self::class, 'board_columns' ) );
+		add_filter( 'manage_zettelkork_board_custom_column', array( self::class, 'board_column' ), 10, 3 );
+		add_action( 'zettelkork_board_add_form_fields', array( self::class, 'add_fields' ) );
+		add_action( 'zettelkork_board_edit_form_fields', array( self::class, 'edit_fields' ) );
+		add_action( 'created_zettelkork_board', array( self::class, 'save_term' ) );
+		add_action( 'edited_zettelkork_board', array( self::class, 'save_term' ) );
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
 	}
 
 	public static function register_settings(): void {
 		register_setting(
-			'korkwand_settings',
+			'zettelkork_settings',
 			self::OPTION,
 			array(
 				'type'              => 'string',
@@ -41,9 +41,9 @@ final class Admin {
 	 * @return array<string,string>
 	 */
 	public static function columns( array $cols ): array {
-		$cols['korkwand_type']    = __( 'Type', 'korkwand' );
-		$cols['korkwand_sticky']  = __( 'Sticky', 'korkwand' );
-		$cols['korkwand_expires'] = __( 'Expires on', 'korkwand' );
+		$cols['zettelkork_type']    = __( 'Type', 'zettelkork' );
+		$cols['zettelkork_sticky']  = __( 'Sticky', 'zettelkork' );
+		$cols['zettelkork_expires'] = __( 'Expires on', 'zettelkork' );
 		return $cols;
 	}
 
@@ -53,18 +53,18 @@ final class Admin {
 			return;
 		}
 		switch ( $col ) {
-			case 'korkwand_type':
-				echo 'image' === get_post_meta( $post_id, '_korkwand_type', true )
-					? esc_html__( 'Image', 'korkwand' )
-					: esc_html__( 'Post-it', 'korkwand' );
+			case 'zettelkork_type':
+				echo 'image' === get_post_meta( $post_id, '_zettelkork_type', true )
+					? esc_html__( 'Image', 'zettelkork' )
+					: esc_html__( 'Post-it', 'zettelkork' );
 				break;
-			case 'korkwand_sticky':
-				echo (int) get_post_meta( $post_id, '_korkwand_sticky', true )
-					? esc_html__( 'Yes', 'korkwand' )
+			case 'zettelkork_sticky':
+				echo (int) get_post_meta( $post_id, '_zettelkork_sticky', true )
+					? esc_html__( 'Yes', 'zettelkork' )
 					: '–';
 				break;
-			case 'korkwand_expires':
-				$terms = wp_get_object_terms( $post_id, 'korkwand_board' );
+			case 'zettelkork_expires':
+				$terms = wp_get_object_terms( $post_id, 'zettelkork_board' );
 				if ( is_wp_error( $terms ) || ! $terms || ! $terms[0] instanceof \WP_Term ) {
 					echo '–';
 					break;
@@ -72,7 +72,7 @@ final class Admin {
 				$exp = Pins::expires_at( $pin, $terms[0] );
 				echo $exp
 					? esc_html( wp_date( get_option( 'date_format' ), $exp->getTimestamp() ) )
-					: esc_html__( 'never', 'korkwand' );
+					: esc_html__( 'never', 'zettelkork' );
 				break;
 		}
 	}
@@ -82,19 +82,19 @@ final class Admin {
 	 * @return array<string,string>
 	 */
 	public static function board_columns( array $cols ): array {
-		$cols['korkwand_shortcode'] = __( 'Shortcode', 'korkwand' );
+		$cols['zettelkork_shortcode'] = __( 'Shortcode', 'zettelkork' );
 		return $cols;
 	}
 
 	public static function board_column( string $content, string $col, int $term_id ): string {
-		if ( 'korkwand_shortcode' !== $col ) {
+		if ( 'zettelkork_shortcode' !== $col ) {
 			return $content;
 		}
-		$term = get_term( $term_id, 'korkwand_board' );
+		$term = get_term( $term_id, 'zettelkork_board' );
 		if ( ! $term instanceof \WP_Term ) {
 			return $content;
 		}
-		return '<code>' . esc_html( '[korkwand board="' . $term->slug . '"]' ) . '</code>';
+		return '<code>' . esc_html( '[zettelkork board="' . $term->slug . '"]' ) . '</code>';
 	}
 
 	public static function add_fields( $taxonomy = '' ): void {
@@ -108,27 +108,27 @@ final class Admin {
 		wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD );
 		?>
 		<div class="form-field">
-			<label for="korkwand-lifetime"><?php esc_html_e( 'Lifetime in days', 'korkwand' ); ?></label>
-			<input type="number" name="lifetime_days" id="korkwand-lifetime" min="1" max="3650" value="<?php echo esc_attr( (string) $s['lifetime_days'] ); ?>">
-			<p><?php esc_html_e( 'Notes disappear after this many days (1 to 3650). Sticky notes never expire.', 'korkwand' ); ?></p>
+			<label for="zettelkork-lifetime"><?php esc_html_e( 'Lifetime in days', 'zettelkork' ); ?></label>
+			<input type="number" name="lifetime_days" id="zettelkork-lifetime" min="1" max="3650" value="<?php echo esc_attr( (string) $s['lifetime_days'] ); ?>">
+			<p><?php esc_html_e( 'Notes disappear after this many days (1 to 3650). Sticky notes never expire.', 'zettelkork' ); ?></p>
 		</div>
 		<div class="form-field">
-			<label for="korkwand-height"><?php esc_html_e( 'Height in pixels', 'korkwand' ); ?></label>
-			<input type="number" name="height" id="korkwand-height" min="300" max="3000" value="<?php echo esc_attr( (string) $s['height'] ); ?>">
+			<label for="zettelkork-height"><?php esc_html_e( 'Height in pixels', 'zettelkork' ); ?></label>
+			<input type="number" name="height" id="zettelkork-height" min="300" max="3000" value="<?php echo esc_attr( (string) $s['height'] ); ?>">
 		</div>
 		<div class="form-field">
-			<label for="korkwand-max-pins"><?php esc_html_e( 'Maximum number of notes', 'korkwand' ); ?></label>
-			<input type="number" name="max_pins" id="korkwand-max-pins" min="1" max="200" value="<?php echo esc_attr( (string) $s['max_pins'] ); ?>">
+			<label for="zettelkork-max-pins"><?php esc_html_e( 'Maximum number of notes', 'zettelkork' ); ?></label>
+			<input type="number" name="max_pins" id="zettelkork-max-pins" min="1" max="200" value="<?php echo esc_attr( (string) $s['max_pins'] ); ?>">
 		</div>
 		<div class="form-field">
-			<label for="korkwand-page-id"><?php esc_html_e( 'Board page', 'korkwand' ); ?></label>
+			<label for="zettelkork-page-id"><?php esc_html_e( 'Board page', 'zettelkork' ); ?></label>
 			<?php self::page_dropdown( (int) $s['page_id'] ); ?>
-			<p><?php esc_html_e( 'Page that shows this board. Used for links from the latest notes list.', 'korkwand' ); ?></p>
+			<p><?php esc_html_e( 'Page that shows this board. Used for links from the latest notes list.', 'zettelkork' ); ?></p>
 		</div>
 		<div class="form-field">
-			<label for="korkwand-notify">
-				<input type="checkbox" name="notify" id="korkwand-notify" value="1">
-				<?php esc_html_e( 'Email on new note', 'korkwand' ); ?>
+			<label for="zettelkork-notify">
+				<input type="checkbox" name="notify" id="zettelkork-notify" value="1">
+				<?php esc_html_e( 'Email on new note', 'zettelkork' ); ?>
 			</label>
 		</div>
 		<?php
@@ -139,33 +139,33 @@ final class Admin {
 		wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD );
 		?>
 		<tr class="form-field">
-			<th scope="row"><label for="korkwand-lifetime"><?php esc_html_e( 'Lifetime in days', 'korkwand' ); ?></label></th>
+			<th scope="row"><label for="zettelkork-lifetime"><?php esc_html_e( 'Lifetime in days', 'zettelkork' ); ?></label></th>
 			<td>
-				<input type="number" name="lifetime_days" id="korkwand-lifetime" min="1" max="3650" value="<?php echo esc_attr( (string) $s['lifetime_days'] ); ?>">
-				<p class="description"><?php esc_html_e( 'Notes disappear after this many days (1 to 3650). Sticky notes never expire.', 'korkwand' ); ?></p>
+				<input type="number" name="lifetime_days" id="zettelkork-lifetime" min="1" max="3650" value="<?php echo esc_attr( (string) $s['lifetime_days'] ); ?>">
+				<p class="description"><?php esc_html_e( 'Notes disappear after this many days (1 to 3650). Sticky notes never expire.', 'zettelkork' ); ?></p>
 			</td>
 		</tr>
 		<tr class="form-field">
-			<th scope="row"><label for="korkwand-height"><?php esc_html_e( 'Height in pixels', 'korkwand' ); ?></label></th>
-			<td><input type="number" name="height" id="korkwand-height" min="300" max="3000" value="<?php echo esc_attr( (string) $s['height'] ); ?>"></td>
+			<th scope="row"><label for="zettelkork-height"><?php esc_html_e( 'Height in pixels', 'zettelkork' ); ?></label></th>
+			<td><input type="number" name="height" id="zettelkork-height" min="300" max="3000" value="<?php echo esc_attr( (string) $s['height'] ); ?>"></td>
 		</tr>
 		<tr class="form-field">
-			<th scope="row"><label for="korkwand-max-pins"><?php esc_html_e( 'Maximum number of notes', 'korkwand' ); ?></label></th>
-			<td><input type="number" name="max_pins" id="korkwand-max-pins" min="1" max="200" value="<?php echo esc_attr( (string) $s['max_pins'] ); ?>"></td>
+			<th scope="row"><label for="zettelkork-max-pins"><?php esc_html_e( 'Maximum number of notes', 'zettelkork' ); ?></label></th>
+			<td><input type="number" name="max_pins" id="zettelkork-max-pins" min="1" max="200" value="<?php echo esc_attr( (string) $s['max_pins'] ); ?>"></td>
 		</tr>
 		<tr class="form-field">
-			<th scope="row"><label for="korkwand-page-id"><?php esc_html_e( 'Board page', 'korkwand' ); ?></label></th>
+			<th scope="row"><label for="zettelkork-page-id"><?php esc_html_e( 'Board page', 'zettelkork' ); ?></label></th>
 			<td>
 				<?php self::page_dropdown( (int) $s['page_id'] ); ?>
-				<p class="description"><?php esc_html_e( 'Page that shows this board. Used for links from the latest notes list.', 'korkwand' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Page that shows this board. Used for links from the latest notes list.', 'zettelkork' ); ?></p>
 			</td>
 		</tr>
 		<tr class="form-field">
-			<th scope="row"><?php esc_html_e( 'Email on new note', 'korkwand' ); ?></th>
+			<th scope="row"><?php esc_html_e( 'Email on new note', 'zettelkork' ); ?></th>
 			<td>
-				<label for="korkwand-notify">
-					<input type="checkbox" name="notify" id="korkwand-notify" value="1" <?php checked( $s['notify'] ); ?>>
-					<?php esc_html_e( 'Send notification', 'korkwand' ); ?>
+				<label for="zettelkork-notify">
+					<input type="checkbox" name="notify" id="zettelkork-notify" value="1" <?php checked( $s['notify'] ); ?>>
+					<?php esc_html_e( 'Send notification', 'zettelkork' ); ?>
 				</label>
 			</td>
 		</tr>
@@ -176,9 +176,9 @@ final class Admin {
 		wp_dropdown_pages(
 			array(
 				'name'              => 'page_id',
-				'id'                => 'korkwand-page-id',
+				'id'                => 'zettelkork-page-id',
 				'selected'          => absint( $selected ),
-				'show_option_none'  => esc_html__( '— automatic —', 'korkwand' ),
+				'show_option_none'  => esc_html__( '— automatic —', 'zettelkork' ),
 				'option_none_value' => '0',
 			)
 		);
@@ -194,7 +194,7 @@ final class Admin {
 			return;
 		}
 		$term = get_term( $term_id );
-		if ( ! $term instanceof \WP_Term || 'korkwand_board' !== $term->taxonomy ) {
+		if ( ! $term instanceof \WP_Term || 'zettelkork_board' !== $term->taxonomy ) {
 			return;
 		}
 		$raw = array( 'notify' => '0' );
@@ -208,11 +208,11 @@ final class Admin {
 
 	public static function menu(): void {
 		add_submenu_page(
-			'edit.php?post_type=korkwand_pin',
-			__( 'Settings', 'korkwand' ),
-			__( 'Settings', 'korkwand' ),
+			'edit.php?post_type=zettelkork_pin',
+			__( 'Settings', 'zettelkork' ),
+			__( 'Settings', 'zettelkork' ),
 			'manage_options',
-			'korkwand-settings',
+			'zettelkork-settings',
 			array( self::class, 'settings_page' )
 		);
 	}
@@ -224,17 +224,17 @@ final class Admin {
 		$value = get_option( self::OPTION, '1' );
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Korkwand – Settings', 'korkwand' ); ?></h1>
+			<h1><?php esc_html_e( 'Zettelkork – Settings', 'zettelkork' ); ?></h1>
 			<form method="post" action="options.php">
-				<?php settings_fields( 'korkwand_settings' ); ?>
+				<?php settings_fields( 'zettelkork_settings' ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Uninstall', 'korkwand' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Uninstall', 'zettelkork' ); ?></th>
 						<td>
 							<input type="hidden" name="<?php echo esc_attr( self::OPTION ); ?>" value="0">
 							<label>
 								<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>" value="1" <?php checked( '1', $value ); ?>>
-								<?php esc_html_e( 'Remove all notes and images when the plugin is deleted', 'korkwand' ); ?>
+								<?php esc_html_e( 'Remove all notes and images when the plugin is deleted', 'zettelkork' ); ?>
 							</label>
 						</td>
 					</tr>

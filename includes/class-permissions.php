@@ -1,29 +1,29 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
 final class Permissions {
 
 	/** Dedicated role that may post but not moderate. */
-	public const ROLE = 'korkwand_editor';
+	public const ROLE = 'zettelkork_editor';
 
 	private const POST_ROLES = array( self::ROLE, 'editor', 'administrator' );
 
 	private const MOD_ROLES = array( 'editor', 'administrator' );
 
 	private const MOD_CAPS = array(
-		'korkwand_moderate',
-		'edit_korkwand_pins',
-		'edit_others_korkwand_pins',
-		'edit_published_korkwand_pins',
-		'edit_private_korkwand_pins',
-		'publish_korkwand_pins',
-		'read_private_korkwand_pins',
-		'delete_korkwand_pins',
-		'delete_others_korkwand_pins',
-		'delete_published_korkwand_pins',
-		'delete_private_korkwand_pins',
+		'zettelkork_moderate',
+		'edit_zettelkork_pins',
+		'edit_others_zettelkork_pins',
+		'edit_published_zettelkork_pins',
+		'edit_private_zettelkork_pins',
+		'publish_zettelkork_pins',
+		'read_private_zettelkork_pins',
+		'delete_zettelkork_pins',
+		'delete_others_zettelkork_pins',
+		'delete_published_zettelkork_pins',
+		'delete_private_zettelkork_pins',
 	);
 
 	public static function register(): void {
@@ -36,7 +36,7 @@ final class Permissions {
 		if ( ! isset( $roles->role_names[ self::ROLE ] ) ) {
 			return;
 		}
-		$name = __( 'Board editor', 'korkwand' );
+		$name = __( 'Board editor', 'zettelkork' );
 
 		$roles->role_names[ self::ROLE ] = $name;
 		if ( isset( $roles->roles[ self::ROLE ] ) ) {
@@ -48,17 +48,17 @@ final class Permissions {
 	}
 
 	/**
-	 * Installs the "Board editor" role (read + korkwand_post only, deliberately no upload_files:
+	 * Installs the "Board editor" role (read + zettelkork_post only, deliberately no upload_files:
 	 * uploads go through the plugin's REST endpoint) and the capabilities. Runs on activation only.
 	 */
 	public static function install_caps(): void {
 		if ( ! get_role( self::ROLE ) ) {
-			add_role( self::ROLE, __( 'Board editor', 'korkwand' ), array( 'read' => true ) );
+			add_role( self::ROLE, __( 'Board editor', 'zettelkork' ), array( 'read' => true ) );
 		}
 		foreach ( self::POST_ROLES as $name ) {
 			$role = get_role( $name );
 			if ( $role ) {
-				$role->add_cap( 'korkwand_post' );
+				$role->add_cap( 'zettelkork_post' );
 			}
 		}
 		foreach ( self::MOD_ROLES as $name ) {
@@ -101,7 +101,7 @@ final class Permissions {
 		}
 		// All roles, not just the ones that get the capabilities: custom roles may have been granted them by hand.
 		foreach ( wp_roles()->role_objects as $role ) {
-			$role->remove_cap( 'korkwand_post' );
+			$role->remove_cap( 'zettelkork_post' );
 			foreach ( self::MOD_CAPS as $cap ) {
 				$role->remove_cap( $cap );
 			}
@@ -109,15 +109,15 @@ final class Permissions {
 	}
 
 	public static function can_post( int $user_id ): bool {
-		return $user_id > 0 && user_can( $user_id, 'korkwand_post' );
+		return $user_id > 0 && user_can( $user_id, 'zettelkork_post' );
 	}
 
 	public static function can_moderate( int $user_id ): bool {
-		return $user_id > 0 && user_can( $user_id, 'korkwand_moderate' );
+		return $user_id > 0 && user_can( $user_id, 'zettelkork_moderate' );
 	}
 
 	public static function can_edit( int $user_id, \WP_Post $pin ): bool {
-		if ( $user_id <= 0 || 'korkwand_pin' !== $pin->post_type ) {
+		if ( $user_id <= 0 || 'zettelkork_pin' !== $pin->post_type ) {
 			return false;
 		}
 		if ( self::can_moderate( $user_id ) ) {

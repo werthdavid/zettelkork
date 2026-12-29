@@ -1,5 +1,5 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,13 +25,13 @@ final class Plugin {
 	public static function activate(): void {
 		Model::register();
 		Permissions::install_caps();
-		if ( ! wp_next_scheduled( 'korkwand_daily_cleanup' ) ) {
-			wp_schedule_event( time(), 'daily', 'korkwand_daily_cleanup' );
+		if ( ! wp_next_scheduled( 'zettelkork_daily_cleanup' ) ) {
+			wp_schedule_event( time(), 'daily', 'zettelkork_daily_cleanup' );
 		}
 		flush_rewrite_rules();
 	}
 
 	public static function deactivate(): void {
-		wp_clear_scheduled_hook( 'korkwand_daily_cleanup' );
+		wp_clear_scheduled_hook( 'zettelkork_daily_cleanup' );
 	}
 }

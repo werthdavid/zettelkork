@@ -2,11 +2,11 @@
 	var el = wp.element.createElement;
 	var __ = wp.i18n.__;
 
-	wp.blocks.registerBlockType( 'korkwand/latest', {
+	wp.blocks.registerBlockType( 'zettelkork/latest', {
 		edit: function ( props ) {
 			var attrs = props.attributes;
-			var boards = Array.isArray( window.korkwandBoards ) ? window.korkwandBoards : [];
-			var options = [ { label: __( 'All boards', 'korkwand' ), value: '' } ].concat(
+			var boards = Array.isArray( window.zettelkorkBoards ) ? window.zettelkorkBoards : [];
+			var options = [ { label: __( 'All boards', 'zettelkork' ), value: '' } ].concat(
 				boards.map( function ( b ) {
 					return { label: b.name, value: b.slug };
 				} )
@@ -24,9 +24,9 @@
 					null,
 					el(
 						wp.components.PanelBody,
-						{ title: __( 'Latest notes', 'korkwand' ) },
+						{ title: __( 'Latest notes', 'zettelkork' ) },
 						el( wp.components.SelectControl, {
-							label: __( 'Board', 'korkwand' ),
+							label: __( 'Board', 'zettelkork' ),
 							value: attrs.board || '',
 							options: options,
 							onChange: function ( value ) {
@@ -34,7 +34,7 @@
 							},
 						} ),
 						el( wp.components.RangeControl, {
-							label: __( 'Number of notes', 'korkwand' ),
+							label: __( 'Number of notes', 'zettelkork' ),
 							value: attrs.count,
 							min: 1,
 							max: 20,
@@ -43,7 +43,7 @@
 							},
 						} ),
 						el( wp.components.ToggleControl, {
-							label: __( 'Show date', 'korkwand' ),
+							label: __( 'Show date', 'zettelkork' ),
 							checked: !! attrs.showDate,
 							onChange: function ( value ) {
 								props.setAttributes( { showDate: !! value } );
@@ -52,7 +52,7 @@
 					)
 				),
 				el( 'div', wp.blockEditor.useBlockProps(),
-					el( wp.serverSideRender, { block: 'korkwand/latest', attributes: attrs } )
+					el( wp.serverSideRender, { block: 'zettelkork/latest', attributes: attrs } )
 				)
 			);
 		},

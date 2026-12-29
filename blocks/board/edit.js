@@ -2,7 +2,7 @@
 	var el = wp.element.createElement;
 	var __ = wp.i18n.__;
 
-	wp.blocks.registerBlockType( 'korkwand/board', {
+	wp.blocks.registerBlockType( 'zettelkork/board', {
 		edit: function ( props ) {
 			var board = props.attributes.board;
 			return el(
@@ -13,9 +13,9 @@
 					null,
 					el(
 						wp.components.PanelBody,
-						{ title: __( 'Korkwand', 'korkwand' ) },
+						{ title: __( 'Zettelkork', 'zettelkork' ) },
 						el( wp.components.TextControl, {
-							label: __( 'Board (slug)', 'korkwand' ),
+							label: __( 'Board (slug)', 'zettelkork' ),
 							value: board || '',
 							onChange: function ( value ) {
 								props.setAttributes( { board: value } );
@@ -25,8 +25,8 @@
 				),
 				el( 'div', wp.blockEditor.useBlockProps(),
 					board
-						? el( wp.serverSideRender, { block: 'korkwand/board', attributes: props.attributes } )
-						: el( 'p', null, __( 'Please enter the board slug in the sidebar.', 'korkwand' ) )
+						? el( wp.serverSideRender, { block: 'zettelkork/board', attributes: props.attributes } )
+						: el( 'p', null, __( 'Please enter the board slug in the sidebar.', 'zettelkork' ) )
 				)
 			);
 		},

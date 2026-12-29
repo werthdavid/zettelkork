@@ -2,33 +2,33 @@
 /**
  * Tests for the privacy exporter and eraser.
  */
-use Korkwand\Privacy;
+use Zettelkork\Privacy;
 
-class Korkwand_Test_Privacy extends WP_UnitTestCase {
+class Zettelkork_Test_Privacy extends WP_UnitTestCase {
 
 	private \WP_Term $board;
 	private int $user;
 
 	public function set_up() {
 		parent::set_up();
-		$id          = self::factory()->term->create( array( 'taxonomy' => 'korkwand_board', 'name' => 'Test' ) );
-		$this->board = get_term( $id, 'korkwand_board' );
+		$id          = self::factory()->term->create( array( 'taxonomy' => 'zettelkork_board', 'name' => 'Test' ) );
+		$this->board = get_term( $id, 'zettelkork_board' );
 		$this->user  = self::factory()->user->create( array( 'role' => 'subscriber', 'user_email' => 'anna@example.test' ) );
 	}
 
 	private function pin( string $title, string $text = '' ): int {
 		$id = self::factory()->post->create(
-			array( 'post_type' => 'korkwand_pin', 'post_status' => 'publish', 'post_title' => $title, 'post_content' => $text, 'post_author' => $this->user )
+			array( 'post_type' => 'zettelkork_pin', 'post_status' => 'publish', 'post_title' => $title, 'post_content' => $text, 'post_author' => $this->user )
 		);
-		update_post_meta( $id, '_korkwand_type', 'postit' );
+		update_post_meta( $id, '_zettelkork_type', 'postit' );
 		return $id;
 	}
 
 	private function image_pin(): array {
 		$att = self::factory()->attachment->create_object( array( 'file' => 'p.jpg', 'post_mime_type' => 'image/jpeg', 'post_type' => 'attachment', 'post_author' => $this->user ) );
 		$id  = $this->pin( 'Bild' );
-		update_post_meta( $id, '_korkwand_type', 'image' );
-		update_post_meta( $att, '_korkwand_upload', 1 );
+		update_post_meta( $id, '_zettelkork_type', 'image' );
+		update_post_meta( $att, '_zettelkork_upload', 1 );
 		set_post_thumbnail( $id, $att );
 		return array( $id, $att );
 	}
@@ -36,10 +36,10 @@ class Korkwand_Test_Privacy extends WP_UnitTestCase {
 	public function test_registered() {
 		$ex = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		$er = apply_filters( 'wp_privacy_personal_data_erasers', array() );
-		$this->assertSame( 'Korkwand', $ex['korkwand']['exporter_friendly_name'] );
-		$this->assertSame( 'Korkwand', $er['korkwand']['eraser_friendly_name'] );
-		$this->assertIsCallable( $ex['korkwand']['callback'] );
-		$this->assertIsCallable( $er['korkwand']['callback'] );
+		$this->assertSame( 'Zettelkork', $ex['zettelkork']['exporter_friendly_name'] );
+		$this->assertSame( 'Zettelkork', $er['zettelkork']['eraser_friendly_name'] );
+		$this->assertIsCallable( $ex['zettelkork']['callback'] );
+		$this->assertIsCallable( $er['zettelkork']['callback'] );
 	}
 
 	public function test_exporter_lists_pins() {
@@ -50,18 +50,18 @@ class Korkwand_Test_Privacy extends WP_UnitTestCase {
 		$this->assertTrue( $r['done'] );
 		$this->assertCount( 2, $r['data'] );
 		$first = $r['data'][0];
-		$this->assertSame( 'korkwand', $first['group_id'] );
-		$this->assertSame( 'Korkwand', $first['group_label'] );
+		$this->assertSame( 'zettelkork', $first['group_id'] );
+		$this->assertSame( 'Zettelkork', $first['group_label'] );
 		$flat = array();
 		foreach ( $r['data'] as $item ) {
 			foreach ( $item['data'] as $d ) {
 				$flat[ $item['item_id'] ][ $d['name'] ] = $d['value'];
 			}
 		}
-		$this->assertSame( 'Hallo', $flat[ 'korkwand-note-' . $p ]['Title'] );
-		$this->assertSame( 'Welt', $flat[ 'korkwand-note-' . $p ]['Text'] );
-		$this->assertNotEmpty( $flat[ 'korkwand-note-' . $p ]['Date'] );
-		$this->assertSame( wp_get_attachment_url( $att ), $flat[ 'korkwand-note-' . $ip ]['Image'] );
+		$this->assertSame( 'Hallo', $flat[ 'zettelkork-note-' . $p ]['Title'] );
+		$this->assertSame( 'Welt', $flat[ 'zettelkork-note-' . $p ]['Text'] );
+		$this->assertNotEmpty( $flat[ 'zettelkork-note-' . $p ]['Date'] );
+		$this->assertSame( wp_get_attachment_url( $att ), $flat[ 'zettelkork-note-' . $ip ]['Image'] );
 	}
 
 	public function test_exporter_unknown_email() {

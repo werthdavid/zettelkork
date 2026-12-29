@@ -1,11 +1,11 @@
 <?php
-namespace Korkwand;
+namespace Zettelkork;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Rate limit for new notes: max. 10 per user in a sliding 3600 s window.
- * State: transient `korkwand_rl_{user_id}` with the timestamps of the last hour.
+ * State: transient `zettelkork_rl_{user_id}` with the timestamps of the last hour.
  * Note: reading/writing is not atomic; with exactly simultaneous requests the limit may
  * be slightly exceeded (accepted for this purpose).
  */
@@ -18,7 +18,7 @@ final class RateLimit {
 	 * Registers an attempt. false if the limit has already been reached (the attempt is then not counted).
 	 */
 	public static function hit( int $user_id ): bool {
-		$key = 'korkwand_rl_' . $user_id;
+		$key = 'zettelkork_rl_' . $user_id;
 		$now = time();
 		$raw = get_transient( $key );
 		$log = array();
