@@ -4,11 +4,22 @@ name: Test and release
 # to the GitHub release for the plugin version in zettelkork.php (tag v<version>).
 # A new version creates a new release; further pushes with the same version
 # replace the ZIP of that release.
+#
+# Afterwards the version is published to the wordpress.org plugin directory
+# (SVN trunk, tags/<version> and the assets from .wordpress-org/). A version
+# that already has an SVN tag is left alone, so only a version bump publishes.
+# Needs the secrets SVN_USERNAME and SVN_PASSWORD in the environment
+# "wordpress-org"; without them the step is skipped.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "wordpress.org: run the deploy without committing to SVN"
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
@@ -46,6 +57,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -84,3 +97,34 @@ jobs:
               --title "Zettelkork $TAG" \
               --generate-notes
           fi
+
+  deploy:
+    name: Publish to wordpress.org
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: wordpress-org
+    permissions:
+      contents: read
+    env:
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+    steps:
+      - name: Skip without credentials
+        if: env.SVN_USERNAME == '' || env.SVN_PASSWORD == ''
+        run: echo "::notice::SVN_USERNAME / SVN_PASSWORD are not set in the environment wordpress-org - not publishing."
+
+      - uses: actions/checkout@v7
+        if: env.SVN_USERNAME != '' && env.SVN_PASSWORD != ''
+        with:
+          persist-credentials: false
+
+      # Pinned to the commit of release 2.3.0; the action receives the SVN password.
+      - name: Deploy to the plugin directory
+        if: env.SVN_USERNAME != '' && env.SVN_PASSWORD != ''
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2
+        with:
+          dry-run: ${{ inputs.dry_run || false }}
+        env:
+          SLUG: zettelkork
+          VERSION: ${{ needs.release.outputs.version }}

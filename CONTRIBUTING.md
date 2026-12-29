@@ -57,6 +57,12 @@ Sets the version in the `zettelkork.php` header (the only source for `ZETTELKORK
 the `readme.txt` Stable tag and `package.json`. Add the changelog entry `= 0.3.0 =` to `readme.txt`, commit and push to
 `main`: the workflow runs the tests and attaches `zettelkork-<version>.zip` to the GitHub release `v<version>`.
 
+The same workflow then publishes the version to the [wordpress.org plugin directory](https://wordpress.org/plugins/zettelkork/):
+the plugin files (minus `.distignore`) go to SVN `trunk` and `tags/<version>`, the contents of `.wordpress-org/` to `assets`.
+A version that already has an SVN tag is not published again, so changes reach wordpress.org only with a version bump.
+The job needs the secrets `SVN_USERNAME` and `SVN_PASSWORD` in the GitHub environment `wordpress-org` and is skipped
+without them. To try it without committing to SVN, start the workflow manually with "dry run" ticked.
+
 ## Internationalisation
 
 All user-facing source strings are English with the text domain `zettelkork` (`Domain Path: /languages`).
